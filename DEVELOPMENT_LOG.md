@@ -28,3 +28,10 @@ This log records each commit-ready engineering change, verification results, and
 - **Summary:** Added `CONTRIBUTING.md` (single-owner governance under `therealjhay`), `SECURITY.md` (security policy, reporting, and explicit limits), and `PRIVACY.md` (local-first, offline-by-default data handling).
 - **Verification:** `scripts/verify-repo-structure.sh` (PASS), `gitleaks detect --source . --no-git` (PASS), governance invariant checks (PASS).
 - **Owner Approval:** Approved.
+
+### Commit 004 — Define architecture documentation
+- **Status:** Completed
+- **Commit Subject:** `docs(arch): define system architecture and Go-Rust integration design`
+- **Summary:** Added `ARCHITECTURE.md` (system architecture, Go/Rust split, 6 security trust boundaries, SQLite schema, Stellar network boundaries) and `docs/API.md` (NDJSON JSON-RPC 2.0 Go–Rust IPC contract, scanner adapter interface, and read-only localhost API spec).
+- **Verification:** `scripts/verify-repo-structure.sh` (PASS), `gitleaks detect --source . --no-git` (PASS), relative link check (PASS).
+- **Owner Approval:** Approved.

@@ -36,6 +36,7 @@ required_files=(
   "CONTRIBUTING.md"
   "SECURITY.md"
   "PRIVACY.md"
+  "ARCHITECTURE.md"
   "DEVELOPMENT_ROADMAP.md"
   "DEVELOPMENT_LOG.md"
   "CHANGELOG.md"
