@@ -14,3 +14,10 @@ This log records each commit-ready engineering change, verification results, and
 - **Summary:** Created top-level directory layout (`cmd/scope`, `internal`, `engine`, `policies`, `fixtures`, `docs`, `scripts`, `web`), security-first `.gitignore`, `.gitattributes`, complete 100-commit `DEVELOPMENT_ROADMAP.md`, `DEVELOPMENT_LOG.md`, `CHANGELOG.md`, and automated repository structure verification script (`scripts/verify-repo-structure.sh`).
 - **Verification:** `scripts/verify-repo-structure.sh` (PASS), `gitleaks detect --source . --no-git` (PASS, 0 leaks).
 - **Owner Approval:** Approved.
+
+### Commit 002 — Add project README and product specification
+- **Status:** Completed
+- **Commit Subject:** `docs(readme): add project README and product specification`
+- **Summary:** Added `README.md` and `docs/PRODUCT_SPEC.md` defining SCOPE's mission, target inspection domains, planned security modules, Stellar conceptual boundaries, verdict/evidence contract, and explicit non-goals.
+- **Verification:** `scripts/verify-repo-structure.sh` (PASS), `gitleaks detect --source . --no-git` (PASS), local link verification (PASS).
+- **Owner Approval:** Approved.
