@@ -1,0 +1,11 @@
+# Changelog
+
+All notable changes to **SCOPE** will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+- Initial repository directory structure, `.gitignore`, `.gitattributes`, 100-commit `DEVELOPMENT_ROADMAP.md`, `DEVELOPMENT_LOG.md`, `CHANGELOG.md`, and repository structure verification script (`scripts/verify-repo-structure.sh`).
