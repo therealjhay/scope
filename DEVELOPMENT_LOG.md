@@ -70,3 +70,10 @@ This log records each commit-ready engineering change, verification results, and
 - **Summary:** Added `.golangci.yml` (v2 config with `gosec`, `revive`, `errorlint`, `bodyclose`, `misspell`), `engine/rustfmt.toml`, and `scripts/lint.sh` wired into `Makefile` (`make lint`, `make check`).
 - **Verification:** `chmod +x scripts/lint.sh`, `./scripts/lint.sh`, `make check` (all PASS).
 - **Owner Approval:** Approved.
+
+### Commit 010 — Add initial automated test infrastructure
+- **Status:** Completed
+- **Commit Subject:** `ci(test): add initial automated test infrastructure and restricted CI workflow`
+- **Summary:** Added unified test runner (`scripts/test.sh`), `cmd/scope/main_test.go`, `docs/TESTING.md`, and strictly read-only GitHub Actions workflow (`.github/workflows/ci.yml` with `permissions: contents: read`). Completes Milestone 1 (Commits 001–010).
+- **Verification:** `./scripts/test.sh`, `make check` (all PASS).
+- **Owner Approval:** Approved.

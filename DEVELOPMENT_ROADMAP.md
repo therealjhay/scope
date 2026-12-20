@@ -24,7 +24,7 @@
 | 007 | `build(rust): initialise Rust workspace for security engine` | Initialise `engine/Cargo.toml` workspace and `scope-engine-cli` crate | `engine/Cargo.toml`, `engine/Cargo.lock`, `engine/crates/scope-engine-cli/` | `cargo check`, `cargo test` | `DONE` | `APPROVED` | `APPROVED` |
 | 008 | `chore(dev): configure local development environment and Makefile` | Add reproducible build/test/check targets and local doctor/env documentation | `Makefile`, `.env.example`, `docs/DEVELOPMENT.md` | `make check`, `make test` | `DONE` | `APPROVED` | `APPROVED` |
 | 009 | `chore(lint): add formatting and linting configuration for Go and Rust` | Configure `golangci-lint`, `rustfmt.toml`, `clippy` lints, and pre-commit check script | `.golangci.yml`, `engine/rustfmt.toml`, `scripts/lint.sh` | `scripts/lint.sh` | `DONE` | `APPROVED` | `APPROVED` |
-| 010 | `ci(test): add initial automated test infrastructure and restricted CI workflow` | Add read-only GitHub Actions test workflow (no write perms, no auto-merge) and local test runner | `.github/workflows/ci.yml`, `scripts/test.sh`, `docs/TESTING.md` | `scripts/test.sh` | `NOT_STARTED` | `PENDING` | `PENDING` |
+| 010 | `ci(test): add initial automated test infrastructure and restricted CI workflow` | Add read-only GitHub Actions test workflow (no write perms, no auto-merge) and local test runner | `.github/workflows/ci.yml`, `scripts/test.sh`, `docs/TESTING.md` | `scripts/test.sh` | `DONE` | `APPROVED` | `APPROVED` |
 
 ---
 
