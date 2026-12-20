@@ -1,0 +1,15 @@
+[package]
+name = "scope-engine-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+description = "SCOPE Rust security-critical inspection engine CLI binary"
+
+[[bin]]
+name = "scope-engine"
+path = "src/main.rs"
+
+[lints]
+workspace = true

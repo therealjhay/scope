@@ -14,3 +14,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Architecture and interface documentation: `ARCHITECTURE.md` and `docs/API.md`.
 - Stellar and Soroban threat model documentation: `THREAT_MODEL.md`, `docs/STELLAR_SECURITY.md`, and `docs/SOROBAN_SECURITY.md`.
 - Go module (`go.mod`), `internal/version` package with unit tests, and initial `cmd/scope` entry point.
+- Rust workspace (`engine/Cargo.toml`) and `scope-engine-cli` crate with `#![forbid(unsafe_code)]`, strict clippy lints, and unit tests.
