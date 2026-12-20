@@ -56,3 +56,10 @@ This log records each commit-ready engineering change, verification results, and
 - **Summary:** Initialised `engine/Cargo.toml` workspace with `#![forbid(unsafe_code)]`, strict clippy lints (`unwrap_used`, `expect_used`, `panic` denied), `overflow-checks = true` in release profile, `scope-engine-cli` crate, and unit tests.
 - **Verification:** `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test --workspace`, `scripts/verify-repo-structure.sh`, `gitleaks` (all PASS).
 - **Owner Approval:** Approved.
+
+### Commit 008 — Configure development environment
+- **Status:** Completed
+- **Commit Subject:** `chore(dev): configure local development environment and Makefile`
+- **Summary:** Added `Makefile` (reproducible build, test, fmt, verify-repo, and check targets), `.env.example` (offline-by-default privacy template), and `docs/DEVELOPMENT.md`.
+- **Verification:** `make build`, `make check`, `gitleaks detect --source . --no-git` (all PASS).
+- **Owner Approval:** Approved.
