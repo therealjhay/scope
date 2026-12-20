@@ -42,3 +42,10 @@ This log records each commit-ready engineering change, verification results, and
 - **Summary:** Added `THREAT_MODEL.md`, `docs/STELLAR_SECURITY.md`, and `docs/SOROBAN_SECURITY.md` defining adversary profiles, target threats (TM-01..TM-08), threats against SCOPE itself (SELF-01..SELF-06), Stellar conceptual boundaries, Soroban vulnerability classes, and explicit static-analysis limits.
 - **Verification:** `scripts/verify-repo-structure.sh` (PASS), `gitleaks detect --source . --no-git` (PASS), relative link check (PASS).
 - **Owner Approval:** Approved.
+
+### Commit 006 — Initialise Go workspace
+- **Status:** Completed
+- **Commit Subject:** `build(go): initialise Go module and workspace layout`
+- **Summary:** Initialised `go.mod` (`github.com/therealjhay/scope`, Go 1.27.5), `internal/version` package with unit tests, and initial `cmd/scope/main.go` entry point.
+- **Verification:** `go vet ./...` (PASS), `go test -race ./...` (PASS), `go build ./...` (PASS), `scripts/verify-repo-structure.sh` (PASS), `gitleaks` (PASS).
+- **Owner Approval:** Approved.

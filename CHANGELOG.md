@@ -13,3 +13,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Governance and policy documentation: `CONTRIBUTING.md` (single-owner policy), `SECURITY.md`, and `PRIVACY.md`.
 - Architecture and interface documentation: `ARCHITECTURE.md` and `docs/API.md`.
 - Stellar and Soroban threat model documentation: `THREAT_MODEL.md`, `docs/STELLAR_SECURITY.md`, and `docs/SOROBAN_SECURITY.md`.
+- Go module (`go.mod`), `internal/version` package with unit tests, and initial `cmd/scope` entry point.
