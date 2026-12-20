@@ -21,3 +21,10 @@ This log records each commit-ready engineering change, verification results, and
 - **Summary:** Added `README.md` and `docs/PRODUCT_SPEC.md` defining SCOPE's mission, target inspection domains, planned security modules, Stellar conceptual boundaries, verdict/evidence contract, and explicit non-goals.
 - **Verification:** `scripts/verify-repo-structure.sh` (PASS), `gitleaks detect --source . --no-git` (PASS), local link verification (PASS).
 - **Owner Approval:** Approved.
+
+### Commit 003 — Add project licensing and governance documentation
+- **Status:** Completed
+- **Commit Subject:** `docs(governance): add licensing, security, privacy, and single-owner governance docs`
+- **Summary:** Added `CONTRIBUTING.md` (single-owner governance under `therealjhay`), `SECURITY.md` (security policy, reporting, and explicit limits), and `PRIVACY.md` (local-first, offline-by-default data handling).
+- **Verification:** `scripts/verify-repo-structure.sh` (PASS), `gitleaks detect --source . --no-git` (PASS), governance invariant checks (PASS).
+- **Owner Approval:** Approved.
