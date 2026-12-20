@@ -37,6 +37,7 @@ required_files=(
   "SECURITY.md"
   "PRIVACY.md"
   "ARCHITECTURE.md"
+  "THREAT_MODEL.md"
   "DEVELOPMENT_ROADMAP.md"
   "DEVELOPMENT_LOG.md"
   "CHANGELOG.md"

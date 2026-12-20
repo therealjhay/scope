@@ -35,3 +35,10 @@ This log records each commit-ready engineering change, verification results, and
 - **Summary:** Added `ARCHITECTURE.md` (system architecture, Go/Rust split, 6 security trust boundaries, SQLite schema, Stellar network boundaries) and `docs/API.md` (NDJSON JSON-RPC 2.0 Go–Rust IPC contract, scanner adapter interface, and read-only localhost API spec).
 - **Verification:** `scripts/verify-repo-structure.sh` (PASS), `gitleaks detect --source . --no-git` (PASS), relative link check (PASS).
 - **Owner Approval:** Approved.
+
+### Commit 005 — Define Stellar and Soroban threat model documentation
+- **Status:** Completed
+- **Commit Subject:** `docs(security): define Stellar and Soroban threat model`
+- **Summary:** Added `THREAT_MODEL.md`, `docs/STELLAR_SECURITY.md`, and `docs/SOROBAN_SECURITY.md` defining adversary profiles, target threats (TM-01..TM-08), threats against SCOPE itself (SELF-01..SELF-06), Stellar conceptual boundaries, Soroban vulnerability classes, and explicit static-analysis limits.
+- **Verification:** `scripts/verify-repo-structure.sh` (PASS), `gitleaks detect --source . --no-git` (PASS), relative link check (PASS).
+- **Owner Approval:** Approved.

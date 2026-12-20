@@ -12,3 +12,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Project `README.md` and detailed `docs/PRODUCT_SPEC.md` covering vision, inspection domains, verdict system, and non-goals.
 - Governance and policy documentation: `CONTRIBUTING.md` (single-owner policy), `SECURITY.md`, and `PRIVACY.md`.
 - Architecture and interface documentation: `ARCHITECTURE.md` and `docs/API.md`.
+- Stellar and Soroban threat model documentation: `THREAT_MODEL.md`, `docs/STELLAR_SECURITY.md`, and `docs/SOROBAN_SECURITY.md`.
