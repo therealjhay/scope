@@ -57,7 +57,7 @@ for m in $(seq 1 10); do
 done
 
 echo "Checking that no secret-like files are tracked in git..."
-if git ls-files | grep -E '(^|/)\.env($|\.)|\.(pem|key|p12|pfx|secret)$' >/dev/null 2>&1; then
+if git ls-files | grep -vE '(^|/)\.env\.example$' | grep -E '(^|/)\.env($|\.)|\.(pem|key|p12|pfx|secret)$' >/dev/null 2>&1; then
   fail "Secret-like file is tracked in git index"
 fi
 

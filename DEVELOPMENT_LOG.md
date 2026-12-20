@@ -63,3 +63,10 @@ This log records each commit-ready engineering change, verification results, and
 - **Summary:** Added `Makefile` (reproducible build, test, fmt, verify-repo, and check targets), `.env.example` (offline-by-default privacy template), and `docs/DEVELOPMENT.md`.
 - **Verification:** `make build`, `make check`, `gitleaks detect --source . --no-git` (all PASS).
 - **Owner Approval:** Approved.
+
+### Commit 009 — Add formatting and linting configuration
+- **Status:** Completed
+- **Commit Subject:** `chore(lint): add formatting and linting configuration for Go and Rust`
+- **Summary:** Added `.golangci.yml` (v2 config with `gosec`, `revive`, `errorlint`, `bodyclose`, `misspell`), `engine/rustfmt.toml`, and `scripts/lint.sh` wired into `Makefile` (`make lint`, `make check`).
+- **Verification:** `chmod +x scripts/lint.sh`, `./scripts/lint.sh`, `make check` (all PASS).
+- **Owner Approval:** Approved.

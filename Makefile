@@ -13,15 +13,16 @@ GO_LDFLAGS := -X github.com/therealjhay/scope/internal/version.Version=$(VERSION
               -X github.com/therealjhay/scope/internal/version.Commit=$(COMMIT) \
               -X github.com/therealjhay/scope/internal/version.BuildDate=$(BUILD_DATE)
 
-.PHONY: help build build-go build-rust test test-go test-rust fmt verify-repo check clean
+.PHONY: help build build-go build-rust test test-go test-rust fmt lint verify-repo check clean
 
 help:
 	@echo "SCOPE Development Targets:"
 	@echo "  make build        Build Go CLI and Rust security engine"
 	@echo "  make test         Run Go and Rust unit tests"
 	@echo "  make fmt          Format Go and Rust source code"
+	@echo "  make lint         Run Go, Rust, and secret linters"
 	@echo "  make verify-repo  Verify repository structure and governance invariants"
-	@echo "  make check        Run verify-repo, vet, clippy, and all tests"
+	@echo "  make check        Run verify-repo, lint, and all tests"
 	@echo "  make clean        Remove local build artifacts"
 
 build: build-go build-rust
@@ -45,14 +46,13 @@ fmt:
 	gofmt -w cmd internal
 	cd $(RUST_DIR) && cargo fmt --all
 
+lint:
+	./scripts/lint.sh
+
 verify-repo:
 	./scripts/verify-repo-structure.sh
 
-check: verify-repo
-	go vet ./...
-	cd $(RUST_DIR) && cargo fmt --all -- --check
-	cd $(RUST_DIR) && cargo clippy --workspace --all-targets -- -D warnings
-	$(MAKE) test
+check: verify-repo lint test
 
 clean:
 	rm -rf $(BIN_DIR)

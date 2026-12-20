@@ -16,3 +16,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Go module (`go.mod`), `internal/version` package with unit tests, and initial `cmd/scope` entry point.
 - Rust workspace (`engine/Cargo.toml`) and `scope-engine-cli` crate with `#![forbid(unsafe_code)]`, strict clippy lints, and unit tests.
 - Local development `Makefile`, `.env.example`, and `docs/DEVELOPMENT.md`.
+- Formatting and linting configuration: `.golangci.yml`, `engine/rustfmt.toml`, and `scripts/lint.sh`.
