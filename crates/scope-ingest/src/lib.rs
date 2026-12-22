@@ -2,6 +2,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod archive;
 pub mod classify;
 pub mod dir;
 
@@ -11,8 +12,34 @@ use scope_core::model::{ExcludedDirEntry, InputKind};
 use sha2::{Digest, Sha256};
 use thiserror::Error;
 
+pub use archive::ingest_zip;
 pub use classify::{FileClass, classify_file};
 pub use dir::{build_skipped_entries, ingest_directory};
+
+/// Dispatches ingestion for either a directory or a `.zip` archive.
+///
+/// # Errors
+///
+/// Returns [`IngestError`] if the target cannot be accessed or is a hostile archive.
+pub fn ingest_path(path: &Path, options: &IngestOptions) -> Result<Inventory, IngestError> {
+    let meta = std::fs::symlink_metadata(path).map_err(|source| IngestError::Io {
+        path: scope_core::sanitize::sanitize_path(&path.display().to_string()),
+        source,
+    })?;
+    if meta.is_dir() {
+        ingest_directory(path, options)
+    } else if path
+        .extension()
+        .and_then(|e| e.to_str())
+        .is_some_and(|e| e.eq_ignore_ascii_case("zip"))
+    {
+        ingest_zip(path, options)
+    } else {
+        Err(IngestError::NotADirectory(
+            scope_core::sanitize::sanitize_path(&path.display().to_string()),
+        ))
+    }
+}
 
 /// Default excluded directory names (PRD section 9.2).
 pub const DEFAULT_EXCLUDED_DIRS: &[&str] = &[".git", "target", "node_modules"];
