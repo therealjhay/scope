@@ -5,6 +5,7 @@
 pub mod check;
 pub mod ledger;
 pub mod model;
+pub mod policy;
 pub mod sanitize;
 pub mod strkey;
 
