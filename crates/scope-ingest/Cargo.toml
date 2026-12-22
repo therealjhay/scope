@@ -9,6 +9,12 @@ description = "Safe local directory and archive ingestion, limits, and file clas
 
 [dependencies]
 scope-core = { version = "0.1.0", path = "../scope-core" }
+sha2 = "0.10"
+thiserror = "2"
+walkdir = "2"
+
+[dev-dependencies]
+tempfile = "3"
 
 [lints]
 workspace = true
