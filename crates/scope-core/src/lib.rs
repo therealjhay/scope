@@ -2,6 +2,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod check;
 pub mod model;
 pub mod sanitize;
 pub mod strkey;

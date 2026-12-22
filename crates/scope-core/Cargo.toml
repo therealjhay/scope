@@ -8,6 +8,7 @@ authors.workspace = true
 description = "Core data model, coverage ledger, policy evaluator, verdicts, and redaction for SCOPE"
 
 [dependencies]
+rayon = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.10"
