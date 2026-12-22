@@ -1,0 +1,7 @@
+[package]
+name = "arith-missing"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+soroban-sdk = "30.0.0"

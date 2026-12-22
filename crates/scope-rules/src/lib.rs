@@ -2,6 +2,12 @@
 
 #![forbid(unsafe_code)]
 
+pub mod arith001;
+pub mod manifest;
+pub mod registry;
+pub mod sec001;
+pub mod sup001;
+
 use scope_core::RULES_VERSION;
 
 /// Returns the active rules catalog version string.

@@ -1,0 +1,78 @@
+//! Rule catalog metadata and check registry (PRD section 8.1).
+
+#![forbid(unsafe_code)]
+
+use std::sync::Arc;
+
+use scope_core::check::Check;
+use scope_core::model::{Method, Severity};
+use serde::Serialize;
+
+use crate::arith001::ReleaseOverflowChecksCheck;
+use crate::sec001::SecretSeedCheck;
+use crate::sup001::MissingCargoLockCheck;
+
+/// Stability status of a rule (PRD section 8.1).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum RuleStatus {
+    /// Meets VERIFY-3, fixture count, and precision gate.
+    Stable,
+    /// Severity capped at `low` and excluded from `BLOCKED`/`REVIEW_REQUIRED`.
+    Experimental,
+}
+
+/// Public rule catalog entry displayed by `scope rules list`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+pub struct RuleMeta {
+    /// Stable rule ID (e.g., `SCP-SEC-001`).
+    pub id: &'static str,
+    /// Human-readable title.
+    pub title: &'static str,
+    /// Default severity.
+    pub severity: Severity,
+    /// Analysis method.
+    pub method: Method,
+    /// Implementation phase (e.g., `"phase-1"`).
+    pub phase: &'static str,
+    /// Stability status.
+    pub status: RuleStatus,
+}
+
+/// All currently implemented rules in Phase 1.
+pub const IMPLEMENTED_RULES: &[RuleMeta] = &[
+    RuleMeta {
+        id: "SCP-SEC-001",
+        title: "Stellar secret seed literal in a text file",
+        severity: Severity::Critical,
+        method: Method::Deterministic,
+        phase: "phase-1",
+        status: RuleStatus::Stable,
+    },
+    RuleMeta {
+        id: "SCP-SUP-001",
+        title: "Soroban contract workspace without Cargo.lock",
+        severity: Severity::Low,
+        method: Method::Deterministic,
+        phase: "phase-1",
+        status: RuleStatus::Stable,
+    },
+    RuleMeta {
+        id: "SCP-ARITH-001",
+        title: "Release profile without overflow-checks",
+        severity: Severity::Medium,
+        method: Method::Deterministic,
+        phase: "phase-1",
+        status: RuleStatus::Stable,
+    },
+];
+
+/// Returns all implemented Phase 1 checks ready for [`scope_core::check::CheckRunner`].
+#[must_use]
+pub fn phase1_checks() -> Vec<Arc<dyn Check>> {
+    vec![
+        Arc::new(SecretSeedCheck),
+        Arc::new(MissingCargoLockCheck),
+        Arc::new(ReleaseOverflowChecksCheck),
+    ]
+}
