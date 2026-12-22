@@ -1,0 +1,41 @@
+# SCOPE Architectural & Product Decisions
+
+This document records the baseline decisions from PRD v1.1 (section 2), owner-required decisions, and any conservative engineering defaults applied during implementation (section 0, rule 7).
+
+---
+
+## 1. PRD v1.1 Baseline Decisions (D-1 to D-14)
+
+| ID | Decision | Value | Status | Rationale |
+| :--- | :--- | :--- | :--- | :--- |
+| **D-1** | Language | Rust only, single Cargo workspace, no Go | Active | Single toolchain matching Soroban developers, single-binary distribution, `syn` parsing. |
+| **D-2** | Analysis method | Parse with `syn` and `toml`. Never compile or run `cargo` against target projects. | Active | Compiling executes proc macros and `build.rs`, violating principle 4. |
+| **D-3** | Policy engine | Built-in deterministic TOML policy evaluator | Active | Smaller, testable, and self-contained for v1.0; OPA/Rego remains in backlog. |
+| **D-4** | Verdict names | `CLEAR`, `WARNING`, `REVIEW_REQUIRED`, `BLOCKED`, `INCOMPLETE` (`PASS` is never used) | Active | `PASS` implies safety; `CLEAR` states only that required checks ran without crossing policy thresholds. |
+| **D-5** | Verdict precedence | `BLOCKED` > `INCOMPLETE` > `REVIEW_REQUIRED` > `WARNING` > `CLEAR` | Active | Known blocking findings are always reported even when a scan is incomplete. |
+| **D-6** | Exit codes | `0` (CLEAR/WARNING/REVIEW_REQUIRED when `fail_on_review=false`), `1` (error/usage/clap parse error), `2` (BLOCKED), `3` (INCOMPLETE), `4` (REVIEW_REQUIRED with `fail_on_review=true`) | Active | Stable CI contract avoiding `clap`'s default exit code `2` collision with `BLOCKED`. |
+| **D-7** | Platforms | Linux `x86_64` and macOS `arm64` first-class in CI; Windows best-effort from Phase 4 | Active | Only advertise platforms tested in CI. |
+| **D-8** | License | Apache-2.0 (`LICENSE` present in repo) | **Pending owner confirmation before first public push** (Owner Task O-2) | Patent grant; compatible with `stellar/soroban-examples` (`Apache-2.0`). |
+| **D-9** | Telemetry | None (opt-in manual summary export in P4-08) | Active | Enforces local-first promise. |
+| **D-10** | Persistence | None in v1.0 (reports are files) | Active | Minimizes attack surface and code complexity. |
+| **D-11** | Network | None in v0.1–v0.3 (enforced via `deny.toml` crate ban); explicit opt-in adapters in Phase 4 | Active | Principle 3 (local-first). |
+| **D-12** | AI | None in core | Active | Strict determinism and evidence-only verdicts. |
+| **D-13** | Sustainability model | **OWNER DECISION REQUIRED** before any grant application (options: grant-funded OSS, open core, paid support/rule updates) | **Pending owner decision** (Owner Task O-3) | Ongoing rule maintenance across Soroban SDK releases has recurring cost. |
+| **D-14** | Schedule inputs | **OWNER TO FILL** (T0 start date, hackathon deadline, days available, team size, hackathon track/criteria) | **Pending owner input** (Owner Task O-1) | Controls whether full 14-day schedule or a compression plan (PRD 14.2) applies. |
+
+---
+
+## 2. Precision Gate Threshold (PRD Section 11.5)
+
+- **Minimum labeled findings for stability:** `5`
+- **Minimum precision for stability:** `0.70`
+- Rules below either threshold ship as `experimental` (severity capped at `low`, excluded from `BLOCKED` and `REVIEW_REQUIRED`). Owner may tune this threshold before Gate G1.
+
+---
+
+## 3. Conservative Engineering Defaults (Phase 0)
+
+- **Pinned Rust Toolchain (`rust-toolchain.toml`):** Pinned to `1.99.1` with `rustfmt` and `clippy` components to match the local verified environment and ensure reproducible CI builds.
+- **Strict Workspace Lints (`Cargo.toml`):** `#![forbid(unsafe_code)]`, `clippy::pedantic`, and `deny` on `unwrap_used`, `expect_used`, and `panic` across all workspace crates, plus `overflow-checks = true` in `[profile.release]`.
+- **Internal Workspace Path Versions:** All internal path dependencies declare explicit `version = "0.1.0"` alongside `path = ...` so `cargo-deny` enforces `wildcards = "deny"` strictly without relaxing wildcard rules.
+- **Secret Hygiene in Tests:** No raw 56-character `S...` secret seed literal is committed in source or tests; all SEP-23 test vectors are synthesized programmatically from deterministic byte arrays (verified with `gitleaks`).
