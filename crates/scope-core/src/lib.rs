@@ -2,6 +2,8 @@
 
 #![forbid(unsafe_code)]
 
+pub mod strkey;
+
 /// Semantic version of the SCOPE package.
 pub const SCOPE_VERSION: &str = env!("CARGO_PKG_VERSION");
 
