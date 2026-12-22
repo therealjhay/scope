@@ -1,0 +1,15 @@
+[package]
+name = "scope-rules"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+description = "Stellar and Soroban security checks and rule registry for SCOPE"
+
+[dependencies]
+scope-core = { path = "../scope-core" }
+scope-ingest = { path = "../scope-ingest" }
+
+[lints]
+workspace = true

@@ -1,48 +1,23 @@
-# SCOPE — Repository .gitignore
-# Security-first defaults: never commit secrets, local databases, or build artifacts.
+# Rust build artifacts
+/target/
+**/target/
+**/*.rs.bk
 
-# Environment and secrets
+# Fetched third-party corpus repositories (fetched via script, not vendored)
+/fixtures/corpus/repos/
+
+# Fuzzing artifacts and temporary corpora
+/fuzz/artifacts/
+/fuzz/target/
+
+# Environment and secrets (never commit secrets)
 .env
 .env.*
-!.env.example
 *.pem
 *.key
 *.p12
 *.pfx
 *.secret
-secrets/
-
-# Local SCOPE runtime data and scan outputs
-.scope/
-*.scope-report.json
-*.db
-*.db-shm
-*.db-wal
-*.sqlite
-*.sqlite3
-
-# Go build and test artifacts
-/bin/
-*.exe
-*.exe~
-*.dll
-*.so
-*.dylib
-*.test
-*.out
-coverage.txt
-coverage.html
-
-# Rust build artifacts
-/engine/target/
-**/target/
-**/*.rs.bk
-
-# TypeScript / optional local web interface
-/web/node_modules/
-/web/dist/
-/web/.vite/
-npm-debug.log*
 
 # OS and editor metadata
 .DS_Store

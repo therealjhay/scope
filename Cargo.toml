@@ -1,7 +1,10 @@
 [workspace]
 resolver = "2"
 members = [
-    "crates/scope-engine-cli",
+    "crates/scope-core",
+    "crates/scope-ingest",
+    "crates/scope-rules",
+    "crates/scope-cli",
 ]
 
 [workspace.package]

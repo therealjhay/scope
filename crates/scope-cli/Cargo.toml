@@ -1,0 +1,20 @@
+[package]
+name = "scope-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+description = "Command-line interface binary for SCOPE"
+
+[[bin]]
+name = "scope"
+path = "src/main.rs"
+
+[dependencies]
+scope-core = { path = "../scope-core" }
+scope-ingest = { path = "../scope-ingest" }
+scope-rules = { path = "../scope-rules" }
+
+[lints]
+workspace = true
