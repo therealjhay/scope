@@ -8,8 +8,8 @@ authors.workspace = true
 description = "Stellar and Soroban security checks and rule registry for SCOPE"
 
 [dependencies]
-scope-core = { path = "../scope-core" }
-scope-ingest = { path = "../scope-ingest" }
+scope-core = { version = "0.1.0", path = "../scope-core" }
+scope-ingest = { version = "0.1.0", path = "../scope-ingest" }
 
 [lints]
 workspace = true

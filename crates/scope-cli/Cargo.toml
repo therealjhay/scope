@@ -12,9 +12,9 @@ name = "scope"
 path = "src/main.rs"
 
 [dependencies]
-scope-core = { path = "../scope-core" }
-scope-ingest = { path = "../scope-ingest" }
-scope-rules = { path = "../scope-rules" }
+scope-core = { version = "0.1.0", path = "../scope-core" }
+scope-ingest = { version = "0.1.0", path = "../scope-ingest" }
+scope-rules = { version = "0.1.0", path = "../scope-rules" }
 
 [lints]
 workspace = true

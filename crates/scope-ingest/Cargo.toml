@@ -8,7 +8,7 @@ authors.workspace = true
 description = "Safe local directory and archive ingestion, limits, and file classification for SCOPE"
 
 [dependencies]
-scope-core = { path = "../scope-core" }
+scope-core = { version = "0.1.0", path = "../scope-core" }
 
 [lints]
 workspace = true

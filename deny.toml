@@ -1,0 +1,49 @@
+# SCOPE cargo-deny configuration (PRD v1.1 sections 4.4 and 11.4)
+
+[graph]
+all-features = true
+
+[advisories]
+ignore = []
+
+[licenses]
+allow = [
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "MIT",
+    "Unicode-3.0",
+    "Zlib",
+]
+confidence-threshold = 0.8
+unused-allowed-license = "allow"
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+highlight = "all"
+
+# Principle 3 (Local-first): ban HTTP and socket crates in v0.1 to v0.3.
+deny = [
+    { crate = "reqwest", reason = "PRD 4.4: no network crates in v0.1 to v0.3" },
+    { crate = "hyper", reason = "PRD 4.4: no network crates in v0.1 to v0.3" },
+    { crate = "hyper-util", reason = "PRD 4.4: no network crates in v0.1 to v0.3" },
+    { crate = "ureq", reason = "PRD 4.4: no network crates in v0.1 to v0.3" },
+    { crate = "curl", reason = "PRD 4.4: no network crates in v0.1 to v0.3" },
+    { crate = "curl-sys", reason = "PRD 4.4: no network crates in v0.1 to v0.3" },
+    { crate = "surf", reason = "PRD 4.4: no network crates in v0.1 to v0.3" },
+    { crate = "isahc", reason = "PRD 4.4: no network crates in v0.1 to v0.3" },
+    { crate = "minreq", reason = "PRD 4.4: no network crates in v0.1 to v0.3" },
+    { crate = "attohttpc", reason = "PRD 4.4: no network crates in v0.1 to v0.3" },
+    { crate = "socket2", reason = "PRD 4.4: no network crates in v0.1 to v0.3" },
+    { crate = "tokio", reason = "PRD 4.4: no async networking runtime in v0.1 to v0.3" },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []
