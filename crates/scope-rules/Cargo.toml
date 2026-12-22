@@ -10,6 +10,7 @@ description = "Stellar and Soroban security checks and rule registry for SCOPE"
 [dependencies]
 scope-core = { version = "0.1.0", path = "../scope-core" }
 scope-ingest = { version = "0.1.0", path = "../scope-ingest" }
+syn = { version = "2", features = ["full", "visit"] }
 
 [lints]
 workspace = true

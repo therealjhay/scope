@@ -1,0 +1,32 @@
+# SCOPE Public Soroban Contract Corpus Manifest (VERIFY-4)
+#
+# Contracts are fetched from pinned commits via fixtures/corpus/fetch.sh rather than vendored.
+
+[[repository]]
+id = "soroban-examples"
+url = "https://github.com/stellar/soroban-examples.git"
+commit = "2c482d3eafba836731fcde04569bf07aeac0aeaa"
+license = "Apache-2.0"
+verified_date = "2026-12-22"
+contracts = [
+    "account",
+    "atomic_multiswap",
+    "atomic_swap",
+    "auth",
+    "custom_types",
+    "deep_contract_auth",
+    "errors",
+    "events",
+    "hello_world",
+    "increment",
+    "increment_with_pause",
+    "liquidity_pool",
+    "merkle_distribution",
+    "mint-lock",
+    "pause",
+    "simple_account",
+    "single_offer",
+    "timelock",
+    "token",
+    "ttl",
+]
