@@ -1,40 +1,360 @@
 //! Command-line entry point for SCOPE (Stellar Contract and Operations Protection Engine).
+//!
+//! Uses `Cli::try_parse()` so all argument-parsing errors exit with code `1` rather than
+//! `clap`'s default `2`, avoiding collision with verdict `BLOCKED` (PRD section 6.5).
 
 #![forbid(unsafe_code)]
 
+mod config;
+mod output;
+mod render;
+mod scan;
+
 use std::env;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
+use anyhow::{Result, bail};
+use clap::{Args, Parser, Subcommand, ValueEnum};
+use scope_core::check::CheckRunner;
 use scope_core::{RULES_VERSION, SCHEMA_VERSION, SCOPE_VERSION};
+use scope_ingest::IngestLimits;
+use scope_rules::registry::IMPLEMENTED_RULES;
+use serde::Serialize;
 
-fn format_version() -> String {
-    format!("scope {SCOPE_VERSION} (rules {RULES_VERSION}, schema {SCHEMA_VERSION})")
+use crate::config::{DEFAULT_SCOPE_TOML, ProjectConfig};
+use crate::output::write_atomic;
+use crate::render::{RenderOptions, format_verdict_line, render_human};
+use crate::scan::{ScanParams, run_scan};
+
+#[derive(Debug, Parser)]
+#[command(
+    name = "scope",
+    about = "SCOPE — Stellar Contract and Operations Protection Engine",
+    long_about = "Local-first static security inspection for Stellar and Soroban projects.\nTrust nothing. Verify everything. Report what you did not check.",
+    disable_version_flag = true
+)]
+struct Cli {
+    #[command(subcommand)]
+    command: Command,
+}
+
+#[derive(Debug, Subcommand)]
+enum Command {
+    /// Inspect a local directory or .zip archive without compiling or executing code.
+    Scan(ScanArgs),
+    /// Print SCOPE, rules, schema, and platform version metadata.
+    Version {
+        /// Output version metadata as JSON.
+        #[arg(long)]
+        json: bool,
+    },
+    /// Inspect local runtime environment, embedded policies, and default limits.
+    Doctor,
+    /// Create a commented scope.toml project configuration file.
+    Init {
+        /// Overwrite an existing scope.toml file.
+        #[arg(long)]
+        force: bool,
+    },
+    /// Inspect built-in security rules.
+    Rules {
+        #[command(subcommand)]
+        action: RulesAction,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+enum RulesAction {
+    /// List implemented rules with severity, method, phase, and status.
+    List {
+        /// Output format (human or json).
+        #[arg(long, value_enum, default_value_t = OutputFormat::Human)]
+        format: OutputFormat,
+    },
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+enum OutputFormat {
+    Human,
+    Json,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+enum ColorChoice {
+    Auto,
+    Always,
+    Never,
+}
+
+#[derive(Debug, Args)]
+#[allow(clippy::struct_excessive_bools)]
+struct ScanArgs {
+    /// Directory or .zip file to inspect.
+    path: PathBuf,
+    /// Built-in policy name (default, strict, ci) or TOML policy file path.
+    #[arg(long)]
+    policy: Option<String>,
+    /// Output format (human or json).
+    #[arg(long, value_enum, default_value_t = OutputFormat::Human)]
+    format: OutputFormat,
+    /// Write report atomically to FILE (stdout receives only a one-line verdict summary).
+    #[arg(long)]
+    output: Option<PathBuf>,
+    /// Omit evidence snippets from all output.
+    #[arg(long)]
+    no_snippets: bool,
+    /// Include info-level findings in human output.
+    #[arg(long)]
+    include_info: bool,
+    /// Exit with code 4 on `REVIEW_REQUIRED` (can only tighten policy, never relax).
+    #[arg(long)]
+    fail_on_review: bool,
+    /// Additional glob pattern to exclude (repeatable).
+    #[arg(long)]
+    exclude: Vec<String>,
+    /// Worker thread count (default: min(cores, 8)).
+    #[arg(long)]
+    threads: Option<usize>,
+    /// Print only the verdict summary line.
+    #[arg(long, conflicts_with = "verbose")]
+    quiet: bool,
+    /// Print per-check timing details.
+    #[arg(long, conflicts_with = "quiet")]
+    verbose: bool,
+    /// Color output mode (auto, always, never).
+    #[arg(long, value_enum, default_value_t = ColorChoice::Auto)]
+    color: ColorChoice,
+    /// Override maximum individual file size in bytes.
+    #[arg(long)]
+    max_file_size: Option<u64>,
+    /// Override maximum files inspected per scan.
+    #[arg(long)]
+    max_files: Option<usize>,
+    /// Override maximum total bytes read per scan.
+    #[arg(long)]
+    max_total_bytes: Option<u64>,
+}
+
+#[derive(Debug, Serialize)]
+struct VersionPayload<'a> {
+    scope_version: &'a str,
+    rules_version: &'a str,
+    schema_version: &'a str,
+    os: &'a str,
+    arch: &'a str,
 }
 
 fn main() -> ExitCode {
-    let args: Vec<String> = env::args().collect();
-    if matches!(
-        args.get(1).map(String::as_str),
-        Some("version" | "--version" | "-V")
-    ) {
-        println!("{}", format_version());
-        return ExitCode::SUCCESS;
-    }
+    let cli = match Cli::try_parse() {
+        Ok(parsed) => parsed,
+        Err(err) => {
+            // `--help` exits 0; every argument-parsing error maps to exit code 1 (not 2).
+            let code = if err.use_stderr() {
+                let _ = err.print();
+                ExitCode::from(1)
+            } else {
+                let _ = err.print();
+                ExitCode::SUCCESS
+            };
+            return code;
+        }
+    };
 
-    println!("{}", format_version());
-    println!("Phase 0 workspace scaffold. CLI commands are scheduled for Phase 1 (P1-08).");
-    ExitCode::SUCCESS
+    match dispatch(cli) {
+        Ok(code) => code,
+        Err(err) => {
+            eprintln!("error: {err:#}");
+            ExitCode::from(1)
+        }
+    }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn version_line_contains_versions() {
-        let line = format_version();
-        assert!(line.contains(SCOPE_VERSION));
-        assert!(line.contains(RULES_VERSION));
-        assert!(line.contains(SCHEMA_VERSION));
+fn dispatch(cli: Cli) -> Result<ExitCode> {
+    match cli.command {
+        Command::Version { json } => {
+            cmd_version(json)?;
+            Ok(ExitCode::SUCCESS)
+        }
+        Command::Doctor => {
+            cmd_doctor();
+            Ok(ExitCode::SUCCESS)
+        }
+        Command::Init { force } => {
+            cmd_init(force)?;
+            Ok(ExitCode::SUCCESS)
+        }
+        Command::Rules {
+            action: RulesAction::List { format },
+        } => {
+            cmd_rules_list(format)?;
+            Ok(ExitCode::SUCCESS)
+        }
+        Command::Scan(args) => cmd_scan(args),
     }
+}
+
+fn cmd_version(json: bool) -> Result<()> {
+    if json {
+        let payload = VersionPayload {
+            scope_version: SCOPE_VERSION,
+            rules_version: RULES_VERSION,
+            schema_version: SCHEMA_VERSION,
+            os: env::consts::OS,
+            arch: env::consts::ARCH,
+        };
+        println!("{}", serde_json::to_string_pretty(&payload)?);
+    } else {
+        println!(
+            "scope {SCOPE_VERSION} (rules {RULES_VERSION}, schema {SCHEMA_VERSION}, {}/{})",
+            env::consts::OS,
+            env::consts::ARCH
+        );
+    }
+    Ok(())
+}
+
+fn cmd_doctor() {
+    let limits = IngestLimits::default();
+    println!("SCOPE doctor");
+    println!("  scope_version:    {SCOPE_VERSION}");
+    println!("  rules_version:    {RULES_VERSION}");
+    println!("  schema_version:   {SCHEMA_VERSION}");
+    println!(
+        "  platform:         {}/{}",
+        env::consts::OS,
+        env::consts::ARCH
+    );
+    println!("  embedded_policies: default, strict, ci");
+    println!("  network:          none");
+    println!("  max_files:        {}", limits.max_files);
+    println!("  max_file_size:    {} bytes", limits.max_file_size);
+    println!("  max_total_bytes:  {} bytes", limits.max_total_bytes);
+    println!("  max_depth:        {}", limits.max_depth);
+}
+
+fn cmd_init(force: bool) -> Result<()> {
+    let target = Path::new("scope.toml");
+    if target.exists() && !force {
+        bail!("scope.toml already exists; pass --force to overwrite it");
+    }
+    write_atomic(target, DEFAULT_SCOPE_TOML.as_bytes())?;
+    println!("{}", target.display());
+    Ok(())
+}
+
+fn cmd_rules_list(format: OutputFormat) -> Result<()> {
+    match format {
+        OutputFormat::Json => {
+            println!("{}", serde_json::to_string_pretty(IMPLEMENTED_RULES)?);
+        }
+        OutputFormat::Human => {
+            println!(
+                "{:<16} {:<10} {:<14} {:<10} {:<13} TITLE",
+                "ID", "SEVERITY", "METHOD", "PHASE", "STATUS"
+            );
+            for rule in IMPLEMENTED_RULES {
+                println!(
+                    "{:<16} {:<10?} {:<14?} {:<10} {:<13?} {}",
+                    rule.id, rule.severity, rule.method, rule.phase, rule.status, rule.title
+                );
+            }
+        }
+    }
+    Ok(())
+}
+
+fn cmd_scan(args: ScanArgs) -> Result<ExitCode> {
+    let deterministic = env::var("SCOPE_DETERMINISTIC").is_ok_and(|v| v == "1");
+
+    let project_cfg = if args.path.is_dir() {
+        ProjectConfig::load_if_present(&args.path)?
+    } else {
+        None
+    };
+
+    let mut limits = IngestLimits::default();
+    let mut overrides = Vec::new();
+    let mut exclude_globs = Vec::new();
+    let mut policy_spec = "default".to_owned();
+    let mut include_info = args.include_info;
+    let mut threads = CheckRunner::default().threads;
+
+    if let Some(cfg) = project_cfg {
+        cfg.apply_limits(&mut limits, &mut overrides);
+        exclude_globs.extend(cfg.exclude);
+        if let Some(p) = cfg.policy {
+            policy_spec = p;
+        }
+        if let Some(info) = cfg.include_info {
+            include_info = include_info || info;
+        }
+        if let Some(t) = cfg.threads {
+            threads = t;
+        }
+    }
+
+    if let Some(p) = args.policy {
+        policy_spec = p;
+    }
+    if let Some(t) = args.threads {
+        threads = t;
+    }
+    exclude_globs.extend(args.exclude);
+
+    if let Some(v) = args.max_file_size {
+        limits.max_file_size = v;
+        overrides.push(format!("--max-file-size={v}"));
+    }
+    if let Some(v) = args.max_files {
+        limits.max_files = v;
+        overrides.push(format!("--max-files={v}"));
+    }
+    if let Some(v) = args.max_total_bytes {
+        limits.max_total_bytes = v;
+        overrides.push(format!("--max-total-bytes={v}"));
+    }
+    if args.fail_on_review {
+        overrides.push("--fail-on-review".to_owned());
+    }
+
+    let params = ScanParams {
+        policy_spec,
+        limits,
+        exclude_globs,
+        threads: threads.max(1),
+        no_snippets: args.no_snippets,
+        fail_on_review: args.fail_on_review,
+        deterministic,
+        overrides,
+    };
+
+    let outcome = run_scan(&args.path, &params)?;
+    let _ = args.color;
+
+    let rendered = match args.format {
+        OutputFormat::Json => format!("{}\n", serde_json::to_string_pretty(&outcome.report)?),
+        OutputFormat::Human => render_human(
+            &outcome.report,
+            RenderOptions {
+                include_info,
+                quiet: args.quiet,
+                verbose: args.verbose,
+            },
+        ),
+    };
+
+    if let Some(out_path) = args.output {
+        write_atomic(&out_path, rendered.as_bytes())?;
+        println!("{}", format_verdict_line(&outcome.report));
+    } else {
+        print!("{rendered}");
+    }
+
+    let exit = outcome
+        .report
+        .verdict
+        .value
+        .exit_code(outcome.fail_on_review);
+    Ok(ExitCode::from(exit))
 }
