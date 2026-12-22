@@ -2,6 +2,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod model;
 pub mod strkey;
 
 /// Semantic version of the SCOPE package.
