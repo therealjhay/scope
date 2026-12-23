@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-23",
+  "hardware": {
+    "os": "Darwin",
+    "arch": "arm64",
+    "cpu": "Apple M2",
+    "ram_gb": 8.0
+  },
+  "release_binary_bytes": 3793648,
+  "release_binary_mb": 3.62,
+  "benchmarks": {
+    "version": {
+      "exit_code": 0,
+      "wall_ms": 717.22,
+      "peak_rss_mb": 2.11
+    },
+    "small_fixed_vault": {
+      "exit_code": 0,
+      "wall_ms": 17.3,
+      "peak_rss_mb": 4.77
+    },
+    "medium_soroban_examples_444_files": {
+      "exit_code": 0,
+      "wall_ms": 306.83,
+      "peak_rss_mb": 24.5
+    },
+    "large_synthetic_5000_files": {
+      "exit_code": 0,
+      "wall_ms": 1347.35,
+      "peak_rss_mb": 38.67
+    },
+    "version_warm_ms_median": 4.12,
+    "version_warm_runs_ms": [
+      4.45,
+      4.18,
+      4.05,
+      4.01,
+      4.12
+    ]
+  }
+}
