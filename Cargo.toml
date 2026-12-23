@@ -6,6 +6,7 @@ members = [
     "crates/scope-rules",
     "crates/scope-cli",
 ]
+exclude = ["fuzz"]
 
 [workspace.package]
 version = "0.1.0"

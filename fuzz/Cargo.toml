@@ -1,0 +1,43 @@
+[package]
+name = "scope-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+scope-core = { path = "../crates/scope-core" }
+scope-ingest = { path = "../crates/scope-ingest" }
+scope-rules = { path = "../crates/scope-rules" }
+tempfile = "3"
+
+[[bin]]
+name = "fuzz_strkey"
+path = "fuzz_targets/fuzz_strkey.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_policy"
+path = "fuzz_targets/fuzz_policy.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_zip"
+path = "fuzz_targets/fuzz_zip.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_soroban_rules"
+path = "fuzz_targets/fuzz_soroban_rules.rs"
+test = false
+doc = false
+bench = false

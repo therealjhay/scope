@@ -1179,6 +1179,7 @@ dependencies = [
  "clap",
  "jsonschema",
  "predicates",
+ "proptest",
  "scope-core",
  "scope-ingest",
  "scope-rules",
