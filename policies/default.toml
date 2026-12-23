@@ -8,6 +8,9 @@ checks = [
     "SCP-SEC-001",
     "SCP-SUP-001",
     "SCP-ARITH-001",
+    "SCP-AUTH-001",
+    "SCP-AUTH-002",
+    "SCP-STOR-001",
 ]
 min_coverage_pct = 0.0
 

@@ -465,6 +465,9 @@ mod tests {
             ("SCP-SEC-001", CheckStatus::Completed, None),
             ("SCP-SUP-001", CheckStatus::NotApplicable, None),
             ("SCP-ARITH-001", CheckStatus::NotApplicable, None),
+            ("SCP-AUTH-001", CheckStatus::NotApplicable, None),
+            ("SCP-AUTH-002", CheckStatus::NotApplicable, None),
+            ("SCP-STOR-001", CheckStatus::NotApplicable, None),
         ])
     }
 
@@ -550,6 +553,9 @@ mod tests {
             ("SCP-SEC-001", CheckStatus::Failed, Some("timeout")),
             ("SCP-SUP-001", CheckStatus::Completed, None),
             ("SCP-ARITH-001", CheckStatus::Completed, None),
+            ("SCP-AUTH-001", CheckStatus::Completed, None),
+            ("SCP-AUTH-002", CheckStatus::Completed, None),
+            ("SCP-STOR-001", CheckStatus::Completed, None),
         ]);
         let v = evaluate_verdict(
             &pol,
@@ -612,6 +618,9 @@ mod tests {
                 ("SCP-SEC-001", bad_status, Some("unmet")),
                 ("SCP-SUP-001", CheckStatus::Completed, None),
                 ("SCP-ARITH-001", CheckStatus::Completed, None),
+                ("SCP-AUTH-001", CheckStatus::Completed, None),
+                ("SCP-AUTH-002", CheckStatus::Completed, None),
+                ("SCP-STOR-001", CheckStatus::Completed, None),
             ]);
 
             let mut findings = Vec::new();

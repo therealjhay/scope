@@ -9,8 +9,11 @@ use scope_core::model::{Method, Severity};
 use serde::Serialize;
 
 use crate::arith001::ReleaseOverflowChecksCheck;
+use crate::auth001::MissingAuthCheck;
+use crate::auth002::ReinitializableInitCheck;
 use crate::parse::SorobanParseCheck;
 use crate::sec001::SecretSeedCheck;
+use crate::stor001::MissingTtlExtensionCheck;
 use crate::sup001::MissingCargoLockCheck;
 
 /// Stability status of a rule (PRD section 8.1).
@@ -66,6 +69,30 @@ pub const IMPLEMENTED_RULES: &[RuleMeta] = &[
         phase: "phase-1",
         status: RuleStatus::Stable,
     },
+    RuleMeta {
+        id: "SCP-AUTH-001",
+        title: "State-changing contract function without require_auth",
+        severity: Severity::High,
+        method: Method::Heuristic,
+        phase: "phase-2",
+        status: RuleStatus::Stable,
+    },
+    RuleMeta {
+        id: "SCP-AUTH-002",
+        title: "Re-initializable initializer",
+        severity: Severity::High,
+        method: Method::Heuristic,
+        phase: "phase-2",
+        status: RuleStatus::Stable,
+    },
+    RuleMeta {
+        id: "SCP-STOR-001",
+        title: "Persistent or instance storage written but TTL never extended",
+        severity: Severity::Medium,
+        method: Method::Heuristic,
+        phase: "phase-2",
+        status: RuleStatus::Stable,
+    },
 ];
 
 /// Returns all implemented checks ready for [`scope_core::check::CheckRunner`].
@@ -76,5 +103,8 @@ pub fn all_checks() -> Vec<Arc<dyn Check>> {
         Arc::new(SecretSeedCheck),
         Arc::new(MissingCargoLockCheck),
         Arc::new(ReleaseOverflowChecksCheck),
+        Arc::new(MissingAuthCheck),
+        Arc::new(ReinitializableInitCheck),
+        Arc::new(MissingTtlExtensionCheck),
     ]
 }

@@ -1,0 +1,6 @@
+[package]
+name = "auth001-neg-authed"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+soroban-sdk = "30.0.0"

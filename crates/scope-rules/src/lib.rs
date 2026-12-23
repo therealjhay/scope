@@ -3,11 +3,14 @@
 #![forbid(unsafe_code)]
 
 pub mod arith001;
+pub mod auth001;
+pub mod auth002;
 pub mod ecosystem;
 pub mod manifest;
 pub mod parse;
 pub mod registry;
 pub mod sec001;
+pub mod stor001;
 pub mod sup001;
 
 use scope_core::RULES_VERSION;

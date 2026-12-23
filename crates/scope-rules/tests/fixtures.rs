@@ -1,12 +1,17 @@
-//! Integration tests executing Phase 1 rules against on-disk fixtures.
+//! Integration tests executing Phase 1 and Phase 2 rules against on-disk fixtures.
 
 #![forbid(unsafe_code)]
 
 use std::path::PathBuf;
+use std::sync::Arc;
 
 use scope_core::check::{Check, FileEntry, ScanContext};
 use scope_ingest::{IngestOptions, ingest_directory};
 use scope_rules::arith001::ReleaseOverflowChecksCheck;
+use scope_rules::auth001::MissingAuthCheck;
+use scope_rules::auth002::ReinitializableInitCheck;
+use scope_rules::parse::RustParseCache;
+use scope_rules::stor001::MissingTtlExtensionCheck;
 use scope_rules::sup001::MissingCargoLockCheck;
 
 fn fixture_ctx(rel: &str) -> ScanContext {
@@ -20,7 +25,7 @@ fn fixture_ctx(rel: &str) -> ScanContext {
             return ScanContext::new(vec![], true);
         }
     };
-    let files = inv
+    let files: Vec<FileEntry> = inv
         .files
         .into_iter()
         .map(|f| FileEntry {
@@ -33,7 +38,8 @@ fn fixture_ctx(rel: &str) -> ScanContext {
             content: f.content,
         })
         .collect();
-    ScanContext::new(files, true)
+    let cache: Arc<dyn std::any::Any + Send + Sync> = RustParseCache::build(&files);
+    ScanContext::new(files, true).with_shared_cache(cache)
 }
 
 #[test]
@@ -72,4 +78,61 @@ fn scp_arith_001_fixtures() {
 
     let neg_non_soroban = fixture_ctx("fixtures/rules/SCP-ARITH-001/negative/non_soroban");
     assert!(!ReleaseOverflowChecksCheck.applies(&neg_non_soroban));
+}
+
+#[test]
+fn scp_auth_001_fixtures() {
+    for pos in [
+        "fixtures/rules/SCP-AUTH-001/positive/set_without_auth",
+        "fixtures/rules/SCP-AUTH-001/positive/helper_without_auth",
+    ] {
+        let ctx = fixture_ctx(pos);
+        assert!(MissingAuthCheck.applies(&ctx));
+        assert_eq!(MissingAuthCheck.run(&ctx).findings.len(), 1);
+    }
+    for neg in [
+        "fixtures/rules/SCP-AUTH-001/negative/with_require_auth",
+        "fixtures/rules/SCP-AUTH-001/negative/readonly_only",
+    ] {
+        let ctx = fixture_ctx(neg);
+        assert_eq!(MissingAuthCheck.run(&ctx).findings.len(), 0);
+    }
+}
+
+#[test]
+fn scp_auth_002_fixtures() {
+    for pos in [
+        "fixtures/rules/SCP-AUTH-002/positive/unguarded_init",
+        "fixtures/rules/SCP-AUTH-002/positive/unguarded_setup",
+    ] {
+        let ctx = fixture_ctx(pos);
+        assert!(ReinitializableInitCheck.applies(&ctx));
+        assert_eq!(ReinitializableInitCheck.run(&ctx).findings.len(), 1);
+    }
+    for neg in [
+        "fixtures/rules/SCP-AUTH-002/negative/checked_init",
+        "fixtures/rules/SCP-AUTH-002/negative/constructor",
+    ] {
+        let ctx = fixture_ctx(neg);
+        assert_eq!(ReinitializableInitCheck.run(&ctx).findings.len(), 0);
+    }
+}
+
+#[test]
+fn scp_stor_001_fixtures() {
+    for pos in [
+        "fixtures/rules/SCP-STOR-001/positive/persistent_no_ttl",
+        "fixtures/rules/SCP-STOR-001/positive/instance_no_ttl",
+    ] {
+        let ctx = fixture_ctx(pos);
+        assert!(MissingTtlExtensionCheck.applies(&ctx));
+        assert_eq!(MissingTtlExtensionCheck.run(&ctx).findings.len(), 1);
+    }
+    for neg in [
+        "fixtures/rules/SCP-STOR-001/negative/with_extend_ttl",
+        "fixtures/rules/SCP-STOR-001/negative/temporary_only",
+    ] {
+        let ctx = fixture_ctx(neg);
+        assert_eq!(MissingTtlExtensionCheck.run(&ctx).findings.len(), 0);
+    }
 }
