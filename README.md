@@ -3,31 +3,78 @@
 **Stellar Contract and Operations Protection Engine**  
 *Trust nothing. Verify everything. Report what you did not check.*
 
-> **Status:** Phase 0 (Foundation and Verification). Core scanning, coverage ledger, policy engine, and CLI commands are scheduled for Phases 1–3. Nothing is claimed as available until implemented and tested.
+---
+
+## 60-Second Quickstart
+
+Build from source (requires Rust `1.99.1`, pinned in `rust-toolchain.toml`):
+
+```bash
+cargo build --release --locked
+./target/release/scope scan demo/vulnerable-vault
+./target/release/scope scan demo/fixed-vault
+```
+
+Or install directly from Git once published:
+
+```bash
+cargo install --git https://github.com/therealjhay/scope.git scope-cli --locked
+```
+
+Run the 3-minute end-to-end demo (S5 `INCOMPLETE` → S1 `BLOCKED` → S2 `REVIEW_REQUIRED` → S4 `CLEAR`):
+
+```bash
+./scripts/run-demo.sh
+```
+
+---
 
 ## What SCOPE Is
 
-SCOPE is a single-binary, local-first Rust CLI tool that inspects Stellar and Soroban projects without compiling or executing target code. It produces evidence-backed findings, a **coverage ledger** stating exactly what was and was not checked, and a deterministic policy verdict (`CLEAR`, `WARNING`, `REVIEW_REQUIRED`, `BLOCKED`, or `INCOMPLETE`).
+SCOPE is a single-binary, local-first Rust CLI tool that inspects Stellar and Soroban projects **without compiling or executing target code**. Every scan produces three outputs:
+
+1. **Evidence-backed findings** (`SCP-SEC-001`, `SCP-SUP-001`, `SCP-ARITH-001`, `SCP-AUTH-001`, `SCP-AUTH-002`, `SCP-STOR-001`).
+2. **A coverage ledger** stating every check that ran, failed, or did not apply, plus every file inspected or skipped with its reason.
+3. **A deterministic policy verdict** (`BLOCKED`, `INCOMPLETE`, `REVIEW_REQUIRED`, `WARNING`, or `CLEAR`). A missing or failed required check can never yield `CLEAR`.
 
 ## What SCOPE Is Not
 
-- Not an audit replacement or a guarantee that a contract or project is safe.
+- Not an audit replacement and never a guarantee that a contract or project is safe.
 - Not a compiler, wallet, signer, deployer, sandbox, or hosted service.
-- Never executes project build scripts, proc macros, or target tooling.
+- Never runs `cargo`, `build.rs`, proc macros, or target project tooling.
+- Makes zero network requests in `v0.1`–`v0.3` (enforced by `cargo-deny` in CI).
 
-## Workspace Layout
+---
 
-- `crates/scope-core`: data model, coverage ledger, policy engine, verdicts, report, redaction
-- `crates/scope-ingest`: safe directory and archive ingestion, limits, file classification
-- `crates/scope-rules`: Stellar and Soroban security checks
-- `crates/scope-cli`: `scope` CLI binary
+## Implemented Commands (`v0.1`)
 
-## Building & Testing (Phase 0)
+- `scope scan <PATH>` (`--policy`, `--format human|json`, `--output`, `--baseline`, `--no-snippets`, `--include-info`, `--fail-on-review`, `--exclude`, `--threads`, `--quiet`, `--verbose`, `--max-file-size`, `--max-files`, `--max-total-bytes`)
+- `scope version [--json]`
+- `scope doctor`
+- `scope init [--force]`
+- `scope rules list [--format human|json]`
+- `scope rules explain <ID>`
 
-```bash
-cargo build --workspace
-cargo test --workspace
-```
+### Planned Features (Not Yet Implemented)
+- `scope verify <REPORT>` *(Phase 4 — planned)*
+- `scope inspect-xdr <FILE>` *(Phase 4 — planned, gated by VERIFY-5)*
+- SARIF 2.1.0 output, GitHub Action, optional OSV-Scanner adapter, Windows CI *(Phase 4 — planned)*
+- Additional rules `SCP-AUTH-003`, `SCP-XCALL-001`, `SCP-STOR-002`, `SCP-SUP-002`, `SCP-ARITH-002`, `SCP-TX-001`, `SCP-TX-002` *(Phases 4–5 — planned)*
+
+---
+
+## Documentation
+
+- [Rules Reference](docs/RULES.md) & [Rule Sources](docs/RULE_SOURCES.md)
+- [Policy Engine & Exit Codes](docs/POLICY.md)
+- [Report Schema v1](docs/REPORT_SCHEMA.md)
+- [Limitations](docs/LIMITATIONS.md)
+- [Threat Model](docs/THREAT_MODEL.md)
+- [Corpus Precision Benchmark](docs/BENCHMARK.md) & [Performance Timings](bench/results/timings.md)
+- [Tool Comparison](docs/COMPARISON.md)
+- [3-Minute Demo Script](docs/DEMO.md)
+- [Pilot Developer Guide](docs/PILOT_KIT.md)
+- [Decisions](docs/DECISIONS.md) | [Security Policy](SECURITY.md) | [Contributing](CONTRIBUTING.md)
 
 ## License
 
