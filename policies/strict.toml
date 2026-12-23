@@ -4,6 +4,7 @@ version = "1"
 [required]
 checks = [
     "ingest.inventory",
+    "soroban.parse",
     "SCP-SEC-001",
     "SCP-SUP-001",
     "SCP-ARITH-001",

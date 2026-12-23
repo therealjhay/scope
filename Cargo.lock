@@ -1220,6 +1220,7 @@ dependencies = [
 name = "scope-rules"
 version = "0.1.0"
 dependencies = [
+ "proc-macro2",
  "scope-core",
  "scope-ingest",
  "serde",

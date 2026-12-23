@@ -9,6 +9,7 @@ use scope_core::model::{Method, Severity};
 use serde::Serialize;
 
 use crate::arith001::ReleaseOverflowChecksCheck;
+use crate::parse::SorobanParseCheck;
 use crate::sec001::SecretSeedCheck;
 use crate::sup001::MissingCargoLockCheck;
 
@@ -67,10 +68,11 @@ pub const IMPLEMENTED_RULES: &[RuleMeta] = &[
     },
 ];
 
-/// Returns all implemented Phase 1 checks ready for [`scope_core::check::CheckRunner`].
+/// Returns all implemented checks ready for [`scope_core::check::CheckRunner`].
 #[must_use]
-pub fn phase1_checks() -> Vec<Arc<dyn Check>> {
+pub fn all_checks() -> Vec<Arc<dyn Check>> {
     vec![
+        Arc::new(SorobanParseCheck),
         Arc::new(SecretSeedCheck),
         Arc::new(MissingCargoLockCheck),
         Arc::new(ReleaseOverflowChecksCheck),

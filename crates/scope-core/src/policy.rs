@@ -461,6 +461,7 @@ mod tests {
     fn all_default_ok() -> CoverageLedger {
         ledger_with_statuses(&[
             ("ingest.inventory", CheckStatus::Completed, None),
+            ("soroban.parse", CheckStatus::NotApplicable, None),
             ("SCP-SEC-001", CheckStatus::Completed, None),
             ("SCP-SUP-001", CheckStatus::NotApplicable, None),
             ("SCP-ARITH-001", CheckStatus::NotApplicable, None),
@@ -545,6 +546,7 @@ mod tests {
         // 4. INCOMPLETE (failed/timed-out required check) overrides REVIEW_REQUIRED.
         let failed_ledger = ledger_with_statuses(&[
             ("ingest.inventory", CheckStatus::Completed, None),
+            ("soroban.parse", CheckStatus::Completed, None),
             ("SCP-SEC-001", CheckStatus::Failed, Some("timeout")),
             ("SCP-SUP-001", CheckStatus::Completed, None),
             ("SCP-ARITH-001", CheckStatus::Completed, None),
@@ -606,6 +608,7 @@ mod tests {
 
             let ledger = ledger_with_statuses(&[
                 ("ingest.inventory", CheckStatus::Completed, None),
+                ("soroban.parse", CheckStatus::Completed, None),
                 ("SCP-SEC-001", bad_status, Some("unmet")),
                 ("SCP-SUP-001", CheckStatus::Completed, None),
                 ("SCP-ARITH-001", CheckStatus::Completed, None),

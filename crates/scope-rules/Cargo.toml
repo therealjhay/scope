@@ -8,6 +8,7 @@ authors.workspace = true
 description = "Stellar and Soroban security checks and rule registry for SCOPE"
 
 [dependencies]
+proc-macro2 = { version = "1", features = ["span-locations"] }
 scope-core = { version = "0.1.0", path = "../scope-core" }
 scope-ingest = { version = "0.1.0", path = "../scope-ingest" }
 serde = { version = "1", features = ["derive"] }

@@ -3,7 +3,9 @@
 #![forbid(unsafe_code)]
 
 pub mod arith001;
+pub mod ecosystem;
 pub mod manifest;
+pub mod parse;
 pub mod registry;
 pub mod sec001;
 pub mod sup001;

@@ -10,12 +10,12 @@ use std::time::Instant;
 use anyhow::{Context, Result};
 use scope_core::check::{CheckExecution, CheckRunner, FileEntry, ScanContext};
 use scope_core::ledger::{LedgerInput, SkippedInput, build_ledger};
-use scope_core::model::{
-    CheckStatus, EcosystemInfo, EnvironmentInfo, InputInfo, Method, ScanReport,
-};
+use scope_core::model::{CheckStatus, EnvironmentInfo, InputInfo, Method, ScanReport};
 use scope_core::policy::{Policy, evaluate_verdict};
 use scope_ingest::{IngestLimits, IngestOptions, ingest_path};
-use scope_rules::registry::phase1_checks;
+use scope_rules::ecosystem::detect_ecosystem;
+use scope_rules::parse::RustParseCache;
+use scope_rules::registry::all_checks;
 use time::OffsetDateTime;
 use time::format_description::well_known::Rfc3339;
 use uuid::Uuid;
@@ -75,9 +75,13 @@ pub fn run_scan(target: &Path, params: &ScanParams) -> Result<ScanOutcome> {
     let inventory = ingest_path(target, &ingest_opts)?;
 
     let (file_entries, skipped_inputs) = convert_inventory(&inventory);
+    let ecosystem = detect_ecosystem(&file_entries);
+    let parse_cache = RustParseCache::build(&file_entries);
 
-    let ctx = Arc::new(ScanContext::new(file_entries, params.deterministic));
-    let checks = phase1_checks();
+    let ctx = Arc::new(
+        ScanContext::new(file_entries, params.deterministic).with_shared_cache(parse_cache),
+    );
+    let checks = all_checks();
     let runner = CheckRunner {
         threads: params.threads,
         ..CheckRunner::default()
@@ -136,7 +140,7 @@ pub fn run_scan(target: &Path, params: &ScanParams) -> Result<ScanOutcome> {
         policy: policy.info(),
         environment: EnvironmentInfo::current(),
         network_context: "none".to_owned(),
-        ecosystem: EcosystemInfo::default(),
+        ecosystem,
         ledger,
         findings: runner_out.findings,
         suppressed: Vec::new(),
