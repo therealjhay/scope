@@ -8,6 +8,7 @@ use std::sync::Arc;
 use std::time::Instant;
 
 use anyhow::{Context, Result};
+use scope_core::baseline::{BaselineFile, apply_baseline};
 use scope_core::check::{CheckExecution, CheckRunner, FileEntry, ScanContext};
 use scope_core::ledger::{LedgerInput, SkippedInput, build_ledger};
 use scope_core::model::{CheckStatus, EnvironmentInfo, InputInfo, Method, ScanReport};
@@ -39,6 +40,8 @@ pub struct ScanParams {
     pub deterministic: bool,
     /// Recorded limit/policy overrides.
     pub overrides: Vec<String>,
+    /// Optional path to `.scope-baseline.toml` suppression file.
+    pub baseline_path: Option<std::path::PathBuf>,
 }
 
 /// Outcome of a scan: the structured report plus effective `fail_on_review` flag.
@@ -114,7 +117,16 @@ pub fn run_scan(target: &Path, params: &ScanParams) -> Result<ScanOutcome> {
         }
     }
 
-    let verdict = evaluate_verdict(&policy, &ledger, &runner_out.findings, &needs_human);
+    let (active_findings, suppressed_findings) = if let Some(bp) = &params.baseline_path {
+        let baseline = BaselineFile::load(bp)?;
+        let today = today_iso(params.deterministic);
+        let outcome = apply_baseline(runner_out.findings, &baseline, &today);
+        (outcome.active, outcome.suppressed)
+    } else {
+        (runner_out.findings, Vec::new())
+    };
+
+    let verdict = evaluate_verdict(&policy, &ledger, &active_findings, &needs_human);
 
     let completed_at = timestamp_now(params.deterministic);
     let duration_ms = if params.deterministic {
@@ -142,8 +154,8 @@ pub fn run_scan(target: &Path, params: &ScanParams) -> Result<ScanOutcome> {
         network_context: "none".to_owned(),
         ecosystem,
         ledger,
-        findings: runner_out.findings,
-        suppressed: Vec::new(),
+        findings: active_findings,
+        suppressed: suppressed_findings,
         overrides: params.overrides.clone(),
         verdict,
         limitations: ScanReport::default_limitations(),
@@ -204,6 +216,19 @@ fn build_ingest_execution(limit_exceeded: bool, file_count: usize) -> CheckExecu
         duration_ms: 0,
         needs_human: false,
     }
+}
+
+fn today_iso(deterministic: bool) -> String {
+    if deterministic {
+        return "2026-12-23".to_owned();
+    }
+    let dt = OffsetDateTime::now_utc();
+    format!(
+        "{:04}-{:02}-{:02}",
+        dt.year(),
+        u8::from(dt.month()),
+        dt.day()
+    )
 }
 
 fn timestamp_now(deterministic: bool) -> String {

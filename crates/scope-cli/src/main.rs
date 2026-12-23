@@ -19,6 +19,7 @@ use clap::{Args, Parser, Subcommand, ValueEnum};
 use scope_core::check::CheckRunner;
 use scope_core::{RULES_VERSION, SCHEMA_VERSION, SCOPE_VERSION};
 use scope_ingest::IngestLimits;
+use scope_rules::explain::{find_explanation, format_explanation};
 use scope_rules::registry::IMPLEMENTED_RULES;
 use serde::Serialize;
 
@@ -72,6 +73,11 @@ enum RulesAction {
         #[arg(long, value_enum, default_value_t = OutputFormat::Human)]
         format: OutputFormat,
     },
+    /// Show detailed rationale, detection scope, limits, example, and fix for a rule.
+    Explain {
+        /// Rule ID (e.g., SCP-AUTH-001).
+        id: String,
+    },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
@@ -113,6 +119,9 @@ struct ScanArgs {
     /// Additional glob pattern to exclude (repeatable).
     #[arg(long)]
     exclude: Vec<String>,
+    /// Suppression baseline TOML file (defaults to `.scope-baseline.toml` in scan root if present).
+    #[arg(long)]
+    baseline: Option<PathBuf>,
     /// Worker thread count (default: min(cores, 8)).
     #[arg(long)]
     threads: Option<usize>,
@@ -188,6 +197,15 @@ fn dispatch(cli: Cli) -> Result<ExitCode> {
             action: RulesAction::List { format },
         } => {
             cmd_rules_list(format)?;
+            Ok(ExitCode::SUCCESS)
+        }
+        Command::Rules {
+            action: RulesAction::Explain { id },
+        } => {
+            let Some(exp) = find_explanation(&id) else {
+                bail!("unknown rule ID '{id}'; run `scope rules list` to see available rules");
+            };
+            print!("{}", format_explanation(exp));
             Ok(ExitCode::SUCCESS)
         }
         Command::Scan(args) => cmd_scan(args),
@@ -318,6 +336,19 @@ fn cmd_scan(args: ScanArgs) -> Result<ExitCode> {
         overrides.push("--fail-on-review".to_owned());
     }
 
+    let baseline_path = if let Some(p) = args.baseline {
+        Some(p)
+    } else if args.path.is_dir() {
+        let default_baseline = args.path.join(".scope-baseline.toml");
+        if default_baseline.is_file() {
+            Some(default_baseline)
+        } else {
+            None
+        }
+    } else {
+        None
+    };
+
     let params = ScanParams {
         policy_spec,
         limits,
@@ -327,6 +358,7 @@ fn cmd_scan(args: ScanArgs) -> Result<ExitCode> {
         fail_on_review: args.fail_on_review,
         deterministic,
         overrides,
+        baseline_path,
     };
 
     let outcome = run_scan(&args.path, &params)?;

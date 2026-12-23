@@ -6,6 +6,7 @@ pub mod arith001;
 pub mod auth001;
 pub mod auth002;
 pub mod ecosystem;
+pub mod explain;
 pub mod manifest;
 pub mod parse;
 pub mod registry;
