@@ -1,0 +1,249 @@
+# Labeled corpus findings for PRD section 11.5 (P2-06)
+# Corpus: stellar/soroban-examples @ 2c482d3eafba836731fcde04569bf07aeac0aeaa
+# Run output: bench/results/soroban-examples.json
+# Labels: true_positive | false_positive | unclear
+
+[[finding]]
+fingerprint = "55c1a776f3144377"
+rule_id = "SCP-ARITH-001"
+file = "fuzzing/fuzz/Cargo.toml"
+label = "true_positive"
+note = "Fuzz crate depending on soroban-sdk omits overflow-checks = true in [profile.release]"
+
+[[finding]]
+fingerprint = "7e069ee743551bb9"
+rule_id = "SCP-ARITH-001"
+file = "increment_with_fuzz/fuzz/Cargo.toml"
+label = "true_positive"
+note = "Fuzz crate depending on soroban-sdk has no [profile.release] table"
+
+[[finding]]
+fingerprint = "bd86d2b061c7cc71"
+rule_id = "SCP-AUTH-001"
+file = "custom_types/src/lib.rs"
+label = "false_positive"
+note = "Intentionally permissionless example counter increment()"
+
+[[finding]]
+fingerprint = "c81c3889afa793aa"
+rule_id = "SCP-AUTH-001"
+file = "errors/src/lib.rs"
+label = "false_positive"
+note = "Intentionally permissionless example counter increment()"
+
+[[finding]]
+fingerprint = "55b257c1af994e1b"
+rule_id = "SCP-AUTH-001"
+file = "events/src/lib.rs"
+label = "false_positive"
+note = "Intentionally permissionless example counter increment()"
+
+[[finding]]
+fingerprint = "0ded9f7716c6ccca"
+rule_id = "SCP-AUTH-001"
+file = "increment/src/lib.rs"
+label = "false_positive"
+note = "Intentionally permissionless example counter increment()"
+
+[[finding]]
+fingerprint = "19441786d18f7ed7"
+rule_id = "SCP-AUTH-001"
+file = "increment_with_fuzz/src/lib.rs"
+label = "false_positive"
+note = "Intentionally permissionless example counter increment()"
+
+[[finding]]
+fingerprint = "7bb972190f7cfba0"
+rule_id = "SCP-AUTH-001"
+file = "increment_with_pause/src/lib.rs"
+label = "false_positive"
+note = "Intentionally permissionless example counter increment()"
+
+[[finding]]
+fingerprint = "7a1ed2c7505910c2"
+rule_id = "SCP-AUTH-001"
+file = "merkle_distribution/src/lib.rs"
+label = "false_positive"
+note = "Permissionless Merkle proof claim() authorized via cryptographic proof rather than require_auth"
+
+[[finding]]
+fingerprint = "d5f40444c9aa8f79"
+rule_id = "SCP-AUTH-001"
+file = "other_custom_types/src/lib.rs"
+label = "false_positive"
+note = "Intentionally permissionless example counter inc()"
+
+[[finding]]
+fingerprint = "e41ce4ff02a41a06"
+rule_id = "SCP-AUTH-001"
+file = "pause/src/lib.rs"
+label = "true_positive"
+note = "Admin-style pause::set() mutates instance storage with no require_auth"
+
+[[finding]]
+fingerprint = "a557c2f762074a1c"
+rule_id = "SCP-AUTH-001"
+file = "ttl/src/lib.rs"
+label = "true_positive"
+note = "ttl::setup() writes storage with no require_auth"
+
+[[finding]]
+fingerprint = "99367b198a10ced5"
+rule_id = "SCP-AUTH-002"
+file = "ttl/src/lib.rs"
+label = "true_positive"
+note = "ttl::setup() writes storage without checking existing storage via has/get"
+
+[[finding]]
+fingerprint = "98e5106fbdac02f1"
+rule_id = "SCP-STOR-001"
+file = "account/src/lib.rs"
+label = "true_positive"
+note = "Writes instance storage with no extend_ttl in crate"
+
+[[finding]]
+fingerprint = "4ce1fdf6d4be51ea"
+rule_id = "SCP-STOR-001"
+file = "auth/src/lib.rs"
+label = "true_positive"
+note = "Writes persistent storage with no extend_ttl in crate"
+
+[[finding]]
+fingerprint = "57a63d780a96107a"
+rule_id = "SCP-STOR-001"
+file = "bls_signature/src/lib.rs"
+label = "true_positive"
+note = "Writes persistent storage with no extend_ttl in crate"
+
+[[finding]]
+fingerprint = "30e854ed73413016"
+rule_id = "SCP-STOR-001"
+file = "custom_types/src/lib.rs"
+label = "true_positive"
+note = "Writes instance storage with no extend_ttl in crate"
+
+[[finding]]
+fingerprint = "b7fe80640f216674"
+rule_id = "SCP-STOR-001"
+file = "deployer/contract/src/lib.rs"
+label = "true_positive"
+note = "Writes instance storage with no extend_ttl in crate"
+
+[[finding]]
+fingerprint = "9914039c81d73d3d"
+rule_id = "SCP-STOR-001"
+file = "deployer/deployer/src/lib.rs"
+label = "true_positive"
+note = "Writes instance storage with no extend_ttl in crate"
+
+[[finding]]
+fingerprint = "d47b1320ce4d3249"
+rule_id = "SCP-STOR-001"
+file = "errors/src/lib.rs"
+label = "true_positive"
+note = "Writes instance storage with no extend_ttl in crate"
+
+[[finding]]
+fingerprint = "481eb4b980e5ea34"
+rule_id = "SCP-STOR-001"
+file = "events/src/lib.rs"
+label = "true_positive"
+note = "Writes instance storage with no extend_ttl in crate"
+
+[[finding]]
+fingerprint = "cf841da9d2ae232f"
+rule_id = "SCP-STOR-001"
+file = "fuzzing/src/lib.rs"
+label = "true_positive"
+note = "Writes persistent storage with no extend_ttl in crate"
+
+[[finding]]
+fingerprint = "f8f4527238baf9ef"
+rule_id = "SCP-STOR-001"
+file = "liquidity_pool/src/lib.rs"
+label = "true_positive"
+note = "Writes persistent storage with no extend_ttl in crate"
+
+[[finding]]
+fingerprint = "0e7322a050d245bb"
+rule_id = "SCP-STOR-001"
+file = "merkle_distribution/src/lib.rs"
+label = "true_positive"
+note = "Writes instance storage with no extend_ttl in crate"
+
+[[finding]]
+fingerprint = "ee4d3cd5a6ab900e"
+rule_id = "SCP-STOR-001"
+file = "ml_dsa_account/src/lib.rs"
+label = "true_positive"
+note = "Writes instance storage with no extend_ttl in crate"
+
+[[finding]]
+fingerprint = "ff2df7a07034b654"
+rule_id = "SCP-STOR-001"
+file = "modular_account/src/lib.rs"
+label = "true_positive"
+note = "Writes persistent storage with no extend_ttl in crate"
+
+[[finding]]
+fingerprint = "138ef0e0ed30caf3"
+rule_id = "SCP-STOR-001"
+file = "multisig_1_of_n_account/contract/src/lib.rs"
+label = "true_positive"
+note = "Writes instance storage with no extend_ttl in crate"
+
+[[finding]]
+fingerprint = "79bea7a5e8d7b7f4"
+rule_id = "SCP-STOR-001"
+file = "other_custom_types/src/lib.rs"
+label = "true_positive"
+note = "Writes persistent storage with no extend_ttl in crate"
+
+[[finding]]
+fingerprint = "e07fc8b0843f7f79"
+rule_id = "SCP-STOR-001"
+file = "pause/src/lib.rs"
+label = "true_positive"
+note = "Writes instance storage with no extend_ttl in crate"
+
+[[finding]]
+fingerprint = "e86f6a3c31f7cebd"
+rule_id = "SCP-STOR-001"
+file = "privacy-pools/contract/src/lib.rs"
+label = "true_positive"
+note = "Writes instance storage with no extend_ttl in crate"
+
+[[finding]]
+fingerprint = "bd03626286ee4fdd"
+rule_id = "SCP-STOR-001"
+file = "simple_account/src/lib.rs"
+label = "true_positive"
+note = "Writes instance storage with no extend_ttl in crate"
+
+[[finding]]
+fingerprint = "ae00ca7fd5d59839"
+rule_id = "SCP-STOR-001"
+file = "single_offer/src/lib.rs"
+label = "true_positive"
+note = "Writes instance storage with no extend_ttl in crate"
+
+[[finding]]
+fingerprint = "8c8ae57ba0cfbbaf"
+rule_id = "SCP-STOR-001"
+file = "timelock/src/lib.rs"
+label = "true_positive"
+note = "Writes instance storage with no extend_ttl in crate"
+
+[[finding]]
+fingerprint = "6fb7e96de59a64cf"
+rule_id = "SCP-STOR-001"
+file = "upgradeable_contract/new_contract/src/lib.rs"
+label = "true_positive"
+note = "Writes instance storage with no extend_ttl in crate"
+
+[[finding]]
+fingerprint = "4c20d9dec9180e6c"
+rule_id = "SCP-STOR-001"
+file = "upgradeable_contract/old_contract/src/lib.rs"
+label = "true_positive"
+note = "Writes instance storage with no extend_ttl in crate"

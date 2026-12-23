@@ -1,0 +1,966 @@
+{
+  "schema_version": "1",
+  "scope_version": "0.1.0",
+  "rules_version": "2026.12.1",
+  "scan_id": "00000000-0000-0000-0000-000000000000",
+  "started_at": "1970-01-01T00:00:00Z",
+  "completed_at": "1970-01-01T00:00:00Z",
+  "duration_ms": 0,
+  "input": {
+    "kind": "dir",
+    "label": "soroban-examples",
+    "tree_hash": "68f90120dfc0d0fd120554e56e679e9336b57ef2ec163c30252aa9e51b946823"
+  },
+  "policy": {
+    "id": "default",
+    "version": "1",
+    "sha256": "c285e7022cde0f61ba2dc73579cc84c3f32a32c08042ee610a0e2c663bc84e0f"
+  },
+  "environment": {
+    "os": "macos",
+    "arch": "aarch64"
+  },
+  "network_context": "none",
+  "ecosystem": {
+    "detected": true,
+    "soroban_sdk_versions": [
+      "28",
+      "28.0.0",
+      "30.0.0"
+    ],
+    "contract_crates": [
+      "account",
+      "alloc",
+      "atomic_multiswap",
+      "atomic_swap",
+      "auth",
+      "bls_signature",
+      "cross_contract/contract_a",
+      "cross_contract/contract_b",
+      "custom_types",
+      "deep_contract_auth",
+      "deployer/contract",
+      "deployer/deployer",
+      "errors",
+      "eth_abi",
+      "events",
+      "fuzzing",
+      "fuzzing/fuzz",
+      "groth16_verifier/contracts/bls12_381_verifier",
+      "groth16_verifier/contracts/bn254_verifier",
+      "hello_world",
+      "import_ark_bn254",
+      "increment",
+      "increment_with_fuzz",
+      "increment_with_fuzz/fuzz",
+      "increment_with_pause",
+      "liquidity_pool",
+      "logging",
+      "merkle_distribution",
+      "mint-lock",
+      "ml_dsa_account",
+      "modular_account",
+      "multisig_1_of_n_account/contract",
+      "other_custom_types",
+      "pause",
+      "privacy-pools/circuits/test/lean-imt-test",
+      "privacy-pools/circuits/test/poseidon-test",
+      "privacy-pools/cli/circom2soroban",
+      "privacy-pools/cli/coinutils",
+      "privacy-pools/contract",
+      "privacy-pools/libs/lean-imt",
+      "privacy-pools/libs/zk",
+      "simple_account",
+      "single_offer",
+      "timelock",
+      "token",
+      "ttl",
+      "upgradeable_contract/new_contract",
+      "upgradeable_contract/old_contract",
+      "workspace/contract_a",
+      "workspace/contract_a_interface",
+      "workspace/contract_b"
+    ]
+  },
+  "ledger": {
+    "checks": [
+      {
+        "id": "ingest.inventory",
+        "name": "Safe file and archive ingestion",
+        "method": "deterministic",
+        "required": true,
+        "status": "completed",
+        "files_examined": 439,
+        "findings_count": 0,
+        "duration_ms": 0
+      },
+      {
+        "id": "SCP-ARITH-001",
+        "name": "Release profile without overflow-checks",
+        "method": "deterministic",
+        "required": true,
+        "status": "completed",
+        "files_examined": 42,
+        "findings_count": 2,
+        "duration_ms": 0
+      },
+      {
+        "id": "SCP-AUTH-001",
+        "name": "State-changing contract function without require_auth",
+        "method": "heuristic",
+        "required": true,
+        "status": "completed",
+        "reason": "skipped 50 test file(s)",
+        "files_examined": 81,
+        "findings_count": 10,
+        "duration_ms": 0
+      },
+      {
+        "id": "SCP-AUTH-002",
+        "name": "Re-initializable initializer",
+        "method": "heuristic",
+        "required": true,
+        "status": "completed",
+        "reason": "skipped 50 test file(s)",
+        "files_examined": 81,
+        "findings_count": 1,
+        "duration_ms": 0
+      },
+      {
+        "id": "SCP-SEC-001",
+        "name": "Stellar secret seed literal in a text file",
+        "method": "deterministic",
+        "required": true,
+        "status": "completed",
+        "files_examined": 439,
+        "findings_count": 0,
+        "duration_ms": 0
+      },
+      {
+        "id": "SCP-STOR-001",
+        "name": "Persistent or instance storage written but TTL never extended",
+        "method": "heuristic",
+        "required": true,
+        "status": "completed",
+        "reason": "skipped 50 test file(s)",
+        "files_examined": 81,
+        "findings_count": 22,
+        "duration_ms": 0
+      },
+      {
+        "id": "SCP-SUP-001",
+        "name": "Soroban contract workspace without Cargo.lock",
+        "method": "deterministic",
+        "required": true,
+        "status": "completed",
+        "files_examined": 42,
+        "findings_count": 0,
+        "duration_ms": 0
+      },
+      {
+        "id": "soroban.parse",
+        "name": "Soroban Rust syntax parse",
+        "method": "deterministic",
+        "required": true,
+        "status": "completed",
+        "files_examined": 131,
+        "findings_count": 0,
+        "duration_ms": 0
+      }
+    ],
+    "total_seen": 444,
+    "inspected": 439,
+    "not_inspected": 0,
+    "by_class": [
+      {
+        "class": "binary",
+        "count": 5,
+        "inspected": 0,
+        "reason_not_inspected": "binary file"
+      },
+      {
+        "class": "javascript",
+        "count": 2,
+        "inspected": 2
+      },
+      {
+        "class": "json",
+        "count": 90,
+        "inspected": 90
+      },
+      {
+        "class": "rust",
+        "count": 131,
+        "inspected": 131
+      },
+      {
+        "class": "text",
+        "count": 106,
+        "inspected": 106
+      },
+      {
+        "class": "toml",
+        "count": 103,
+        "inspected": 103
+      },
+      {
+        "class": "typescript",
+        "count": 2,
+        "inspected": 2
+      },
+      {
+        "class": "yaml",
+        "count": 5,
+        "inspected": 5
+      }
+    ],
+    "excluded_dirs": [
+      {
+        "path": ".git",
+        "file_count": 29
+      }
+    ],
+    "skipped_files": [
+      {
+        "path": "assets/devcontainer-vscode-local.png",
+        "reason": "binary file"
+      },
+      {
+        "path": "groth16_verifier/contracts/bls12_381_verifier/tests/data/circom/auxiliary/Multiplier2.r1cs",
+        "reason": "binary file"
+      },
+      {
+        "path": "groth16_verifier/contracts/bls12_381_verifier/tests/data/circom/auxiliary/Multiplier2_final.zkey",
+        "reason": "binary file"
+      },
+      {
+        "path": "groth16_verifier/contracts/bls12_381_verifier/tests/data/circom/auxiliary/Multiplier2_js/Multiplier2.wasm",
+        "reason": "binary file"
+      },
+      {
+        "path": "groth16_verifier/contracts/bls12_381_verifier/tests/data/circom/auxiliary/pot5_final.ptau",
+        "reason": "binary file"
+      }
+    ],
+    "skipped_files_overflow": 0,
+    "coverage_pct": 100.0
+  },
+  "findings": [
+    {
+      "id": "98e5106fbdac02f1",
+      "rule_id": "SCP-STOR-001",
+      "title": "Persistent or instance storage written but TTL never extended",
+      "description": "Crate 'account' writes to instance storage, but no `extend_ttl` call was found anywhere in non-test code; entries may expire and become archived.",
+      "remediation": "Call `env.storage().persistent().extend_ttl(...)` or `env.storage().instance().extend_ttl(...)` on active state transitions so entries remain live.",
+      "category": "storage",
+      "severity": "medium",
+      "confidence": "medium",
+      "method": "heuristic",
+      "file": "account/src/lib.rs",
+      "line_start": 64,
+      "col_start": 42,
+      "line_end": 64,
+      "evidence": "instance() storage write without extend_ttl in crate",
+      "references": [
+        "https://developers.stellar.org/docs/learn/fundamentals/contract-development/storage/state-archival"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "4ce1fdf6d4be51ea",
+      "rule_id": "SCP-STOR-001",
+      "title": "Persistent or instance storage written but TTL never extended",
+      "description": "Crate 'auth' writes to persistent storage, but no `extend_ttl` call was found anywhere in non-test code; entries may expire and become archived.",
+      "remediation": "Call `env.storage().persistent().extend_ttl(...)` or `env.storage().instance().extend_ttl(...)` on active state transitions so entries remain live.",
+      "category": "storage",
+      "severity": "medium",
+      "confidence": "medium",
+      "method": "heuristic",
+      "file": "auth/src/lib.rs",
+      "line_start": 58,
+      "col_start": 36,
+      "line_end": 58,
+      "evidence": "persistent() storage write without extend_ttl in crate",
+      "references": [
+        "https://developers.stellar.org/docs/learn/fundamentals/contract-development/storage/state-archival"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "57a63d780a96107a",
+      "rule_id": "SCP-STOR-001",
+      "title": "Persistent or instance storage written but TTL never extended",
+      "description": "Crate 'bls_signature' writes to persistent storage, but no `extend_ttl` call was found anywhere in non-test code; entries may expire and become archived.",
+      "remediation": "Call `env.storage().persistent().extend_ttl(...)` or `env.storage().instance().extend_ttl(...)` on active state transitions so entries remain live.",
+      "category": "storage",
+      "severity": "medium",
+      "confidence": "medium",
+      "method": "heuristic",
+      "file": "bls_signature/src/lib.rs",
+      "line_start": 50,
+      "col_start": 36,
+      "line_end": 50,
+      "evidence": "persistent() storage write without extend_ttl in crate",
+      "references": [
+        "https://developers.stellar.org/docs/learn/fundamentals/contract-development/storage/state-archival"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "bd86d2b061c7cc71",
+      "rule_id": "SCP-AUTH-001",
+      "title": "State-changing contract function without require_auth",
+      "description": "Contract function `increment` writes to Soroban storage without a detected `require_auth` or `require_auth_for_args` call.",
+      "remediation": "Call `caller.require_auth()` or `caller.require_auth_for_args(...)` on the authorized Address before mutating contract state, or suppress with a documented rationale if intentionally permissionless.",
+      "category": "auth",
+      "severity": "high",
+      "confidence": "medium",
+      "method": "heuristic",
+      "file": "custom_types/src/lib.rs",
+      "line_start": 28,
+      "col_start": 34,
+      "line_end": 28,
+      "evidence": "pub fn increment(env: Env, incr: u32) -> u32 {",
+      "references": [
+        "https://developers.stellar.org/docs/learn/fundamentals/contract-development/authorization"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "30e854ed73413016",
+      "rule_id": "SCP-STOR-001",
+      "title": "Persistent or instance storage written but TTL never extended",
+      "description": "Crate 'custom_types' writes to instance storage, but no `extend_ttl` call was found anywhere in non-test code; entries may expire and become archived.",
+      "remediation": "Call `env.storage().persistent().extend_ttl(...)` or `env.storage().instance().extend_ttl(...)` on active state transitions so entries remain live.",
+      "category": "storage",
+      "severity": "medium",
+      "confidence": "medium",
+      "method": "heuristic",
+      "file": "custom_types/src/lib.rs",
+      "line_start": 28,
+      "col_start": 34,
+      "line_end": 28,
+      "evidence": "instance() storage write without extend_ttl in crate",
+      "references": [
+        "https://developers.stellar.org/docs/learn/fundamentals/contract-development/storage/state-archival"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "b7fe80640f216674",
+      "rule_id": "SCP-STOR-001",
+      "title": "Persistent or instance storage written but TTL never extended",
+      "description": "Crate 'deployer/contract' writes to instance storage, but no `extend_ttl` call was found anywhere in non-test code; entries may expire and become archived.",
+      "remediation": "Call `env.storage().persistent().extend_ttl(...)` or `env.storage().instance().extend_ttl(...)` on active state transitions so entries remain live.",
+      "category": "storage",
+      "severity": "medium",
+      "confidence": "medium",
+      "method": "heuristic",
+      "file": "deployer/contract/src/lib.rs",
+      "line_start": 13,
+      "col_start": 34,
+      "line_end": 13,
+      "evidence": "instance() storage write without extend_ttl in crate",
+      "references": [
+        "https://developers.stellar.org/docs/learn/fundamentals/contract-development/storage/state-archival"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "9914039c81d73d3d",
+      "rule_id": "SCP-STOR-001",
+      "title": "Persistent or instance storage written but TTL never extended",
+      "description": "Crate 'deployer/deployer' writes to instance storage, but no `extend_ttl` call was found anywhere in non-test code; entries may expire and become archived.",
+      "remediation": "Call `env.storage().persistent().extend_ttl(...)` or `env.storage().instance().extend_ttl(...)` on active state transitions so entries remain live.",
+      "category": "storage",
+      "severity": "medium",
+      "confidence": "medium",
+      "method": "heuristic",
+      "file": "deployer/deployer/src/lib.rs",
+      "line_start": 19,
+      "col_start": 34,
+      "line_end": 19,
+      "evidence": "instance() storage write without extend_ttl in crate",
+      "references": [
+        "https://developers.stellar.org/docs/learn/fundamentals/contract-development/storage/state-archival"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "c81c3889afa793aa",
+      "rule_id": "SCP-AUTH-001",
+      "title": "State-changing contract function without require_auth",
+      "description": "Contract function `increment` writes to Soroban storage without a detected `require_auth` or `require_auth_for_args` call.",
+      "remediation": "Call `caller.require_auth()` or `caller.require_auth_for_args(...)` on the authorized Address before mutating contract state, or suppress with a documented rationale if intentionally permissionless.",
+      "category": "auth",
+      "severity": "high",
+      "confidence": "medium",
+      "method": "heuristic",
+      "file": "errors/src/lib.rs",
+      "line_start": 32,
+      "col_start": 38,
+      "line_end": 32,
+      "evidence": "pub fn increment(env: Env) -> Result<u32, Error> {",
+      "references": [
+        "https://developers.stellar.org/docs/learn/fundamentals/contract-development/authorization"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "d47b1320ce4d3249",
+      "rule_id": "SCP-STOR-001",
+      "title": "Persistent or instance storage written but TTL never extended",
+      "description": "Crate 'errors' writes to instance storage, but no `extend_ttl` call was found anywhere in non-test code; entries may expire and become archived.",
+      "remediation": "Call `env.storage().persistent().extend_ttl(...)` or `env.storage().instance().extend_ttl(...)` on active state transitions so entries remain live.",
+      "category": "storage",
+      "severity": "medium",
+      "confidence": "medium",
+      "method": "heuristic",
+      "file": "errors/src/lib.rs",
+      "line_start": 32,
+      "col_start": 38,
+      "line_end": 32,
+      "evidence": "instance() storage write without extend_ttl in crate",
+      "references": [
+        "https://developers.stellar.org/docs/learn/fundamentals/contract-development/storage/state-archival"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "55b257c1af994e1b",
+      "rule_id": "SCP-AUTH-001",
+      "title": "State-changing contract function without require_auth",
+      "description": "Contract function `increment` writes to Soroban storage without a detected `require_auth` or `require_auth_for_args` call.",
+      "remediation": "Call `caller.require_auth()` or `caller.require_auth_for_args(...)` on the authorized Address before mutating contract state, or suppress with a documented rationale if intentionally permissionless.",
+      "category": "auth",
+      "severity": "high",
+      "confidence": "medium",
+      "method": "heuristic",
+      "file": "events/src/lib.rs",
+      "line_start": 28,
+      "col_start": 34,
+      "line_end": 28,
+      "evidence": "pub fn increment(env: Env) -> u32 {",
+      "references": [
+        "https://developers.stellar.org/docs/learn/fundamentals/contract-development/authorization"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "481eb4b980e5ea34",
+      "rule_id": "SCP-STOR-001",
+      "title": "Persistent or instance storage written but TTL never extended",
+      "description": "Crate 'events' writes to instance storage, but no `extend_ttl` call was found anywhere in non-test code; entries may expire and become archived.",
+      "remediation": "Call `env.storage().persistent().extend_ttl(...)` or `env.storage().instance().extend_ttl(...)` on active state transitions so entries remain live.",
+      "category": "storage",
+      "severity": "medium",
+      "confidence": "medium",
+      "method": "heuristic",
+      "file": "events/src/lib.rs",
+      "line_start": 28,
+      "col_start": 34,
+      "line_end": 28,
+      "evidence": "instance() storage write without extend_ttl in crate",
+      "references": [
+        "https://developers.stellar.org/docs/learn/fundamentals/contract-development/storage/state-archival"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "55c1a776f3144377",
+      "rule_id": "SCP-ARITH-001",
+      "title": "Release profile without overflow-checks",
+      "description": "profile.release does not set `overflow-checks = true`.",
+      "remediation": "Add `[profile.release]` with `overflow-checks = true` in the workspace root Cargo.toml.",
+      "category": "arithmetic",
+      "severity": "medium",
+      "confidence": "high",
+      "method": "deterministic",
+      "file": "fuzzing/fuzz/Cargo.toml",
+      "line_start": 24,
+      "col_start": 1,
+      "line_end": 24,
+      "evidence": "[profile.release]",
+      "references": [
+        "https://doc.rust-lang.org/cargo/reference/profiles.html#overflow-checks"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "cf841da9d2ae232f",
+      "rule_id": "SCP-STOR-001",
+      "title": "Persistent or instance storage written but TTL never extended",
+      "description": "Crate 'fuzzing' writes to persistent storage, but no `extend_ttl` call was found anywhere in non-test code; entries may expire and become archived.",
+      "remediation": "Call `env.storage().persistent().extend_ttl(...)` or `env.storage().instance().extend_ttl(...)` on active state transitions so entries remain live.",
+      "category": "storage",
+      "severity": "medium",
+      "confidence": "medium",
+      "method": "heuristic",
+      "file": "fuzzing/src/lib.rs",
+      "line_start": 89,
+      "col_start": 36,
+      "line_end": 89,
+      "evidence": "persistent() storage write without extend_ttl in crate",
+      "references": [
+        "https://developers.stellar.org/docs/learn/fundamentals/contract-development/storage/state-archival"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "0ded9f7716c6ccca",
+      "rule_id": "SCP-AUTH-001",
+      "title": "State-changing contract function without require_auth",
+      "description": "Contract function `increment` writes to Soroban storage without a detected `require_auth` or `require_auth_for_args` call.",
+      "remediation": "Call `caller.require_auth()` or `caller.require_auth_for_args(...)` on the authorized Address before mutating contract state, or suppress with a documented rationale if intentionally permissionless.",
+      "category": "auth",
+      "severity": "high",
+      "confidence": "medium",
+      "method": "heuristic",
+      "file": "increment/src/lib.rs",
+      "line_start": 21,
+      "col_start": 34,
+      "line_end": 21,
+      "evidence": "pub fn increment(env: Env) -> u32 {",
+      "references": [
+        "https://developers.stellar.org/docs/learn/fundamentals/contract-development/authorization"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "7e069ee743551bb9",
+      "rule_id": "SCP-ARITH-001",
+      "title": "Release profile without overflow-checks",
+      "description": "No [profile.release] table with `overflow-checks = true` was found in the workspace root manifest.",
+      "remediation": "Add `[profile.release]` with `overflow-checks = true` in the workspace root Cargo.toml.",
+      "category": "arithmetic",
+      "severity": "medium",
+      "confidence": "high",
+      "method": "deterministic",
+      "file": "increment_with_fuzz/fuzz/Cargo.toml",
+      "line_start": 1,
+      "col_start": 1,
+      "line_end": 1,
+      "evidence": "[profile.release] table absent",
+      "references": [
+        "https://doc.rust-lang.org/cargo/reference/profiles.html#overflow-checks"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "19441786d18f7ed7",
+      "rule_id": "SCP-AUTH-001",
+      "title": "State-changing contract function without require_auth",
+      "description": "Contract function `increment` writes to Soroban storage without a detected `require_auth` or `require_auth_for_args` call.",
+      "remediation": "Call `caller.require_auth()` or `caller.require_auth_for_args(...)` on the authorized Address before mutating contract state, or suppress with a documented rationale if intentionally permissionless.",
+      "category": "auth",
+      "severity": "high",
+      "confidence": "medium",
+      "method": "heuristic",
+      "file": "increment_with_fuzz/src/lib.rs",
+      "line_start": 21,
+      "col_start": 34,
+      "line_end": 21,
+      "evidence": "pub fn increment(env: Env) -> u32 {",
+      "references": [
+        "https://developers.stellar.org/docs/learn/fundamentals/contract-development/authorization"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "7bb972190f7cfba0",
+      "rule_id": "SCP-AUTH-001",
+      "title": "State-changing contract function without require_auth",
+      "description": "Contract function `increment` writes to Soroban storage without a detected `require_auth` or `require_auth_for_args` call.",
+      "remediation": "Call `caller.require_auth()` or `caller.require_auth_for_args(...)` on the authorized Address before mutating contract state, or suppress with a documented rationale if intentionally permissionless.",
+      "category": "auth",
+      "severity": "high",
+      "confidence": "medium",
+      "method": "heuristic",
+      "file": "increment_with_pause/src/lib.rs",
+      "line_start": 45,
+      "col_start": 34,
+      "line_end": 45,
+      "evidence": "pub fn increment(env: Env) -> Result<u32, Error> {",
+      "references": [
+        "https://developers.stellar.org/docs/learn/fundamentals/contract-development/authorization"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "f8f4527238baf9ef",
+      "rule_id": "SCP-STOR-001",
+      "title": "Persistent or instance storage written but TTL never extended",
+      "description": "Crate 'liquidity_pool' writes to persistent storage, but no `extend_ttl` call was found anywhere in non-test code; entries may expire and become archived.",
+      "remediation": "Call `env.storage().persistent().extend_ttl(...)` or `env.storage().instance().extend_ttl(...)` on active state transitions so entries remain live.",
+      "category": "storage",
+      "severity": "medium",
+      "confidence": "medium",
+      "method": "heuristic",
+      "file": "liquidity_pool/src/lib.rs",
+      "line_start": 61,
+      "col_start": 10,
+      "line_end": 61,
+      "evidence": "persistent() storage write without extend_ttl in crate",
+      "references": [
+        "https://developers.stellar.org/docs/learn/fundamentals/contract-development/storage/state-archival"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "0e7322a050d245bb",
+      "rule_id": "SCP-STOR-001",
+      "title": "Persistent or instance storage written but TTL never extended",
+      "description": "Crate 'merkle_distribution' writes to instance storage, but no `extend_ttl` call was found anywhere in non-test code; entries may expire and become archived.",
+      "remediation": "Call `env.storage().persistent().extend_ttl(...)` or `env.storage().instance().extend_ttl(...)` on active state transitions so entries remain live.",
+      "category": "storage",
+      "severity": "medium",
+      "confidence": "medium",
+      "method": "heuristic",
+      "file": "merkle_distribution/src/lib.rs",
+      "line_start": 60,
+      "col_start": 34,
+      "line_end": 60,
+      "evidence": "instance() storage write without extend_ttl in crate",
+      "references": [
+        "https://developers.stellar.org/docs/learn/fundamentals/contract-development/storage/state-archival"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "7a1ed2c7505910c2",
+      "rule_id": "SCP-AUTH-001",
+      "title": "State-changing contract function without require_auth",
+      "description": "Contract function `claim` writes to Soroban storage without a detected `require_auth` or `require_auth_for_args` call.",
+      "remediation": "Call `caller.require_auth()` or `caller.require_auth_for_args(...)` on the authorized Address before mutating contract state, or suppress with a documented rationale if intentionally permissionless.",
+      "category": "auth",
+      "severity": "high",
+      "confidence": "medium",
+      "method": "heuristic",
+      "file": "merkle_distribution/src/lib.rs",
+      "line_start": 131,
+      "col_start": 34,
+      "line_end": 131,
+      "evidence": "pub fn claim(",
+      "references": [
+        "https://developers.stellar.org/docs/learn/fundamentals/contract-development/authorization"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "ee4d3cd5a6ab900e",
+      "rule_id": "SCP-STOR-001",
+      "title": "Persistent or instance storage written but TTL never extended",
+      "description": "Crate 'ml_dsa_account' writes to instance storage, but no `extend_ttl` call was found anywhere in non-test code; entries may expire and become archived.",
+      "remediation": "Call `env.storage().persistent().extend_ttl(...)` or `env.storage().instance().extend_ttl(...)` on active state transitions so entries remain live.",
+      "category": "storage",
+      "severity": "medium",
+      "confidence": "medium",
+      "method": "heuristic",
+      "file": "ml_dsa_account/src/lib.rs",
+      "line_start": 42,
+      "col_start": 34,
+      "line_end": 42,
+      "evidence": "instance() storage write without extend_ttl in crate",
+      "references": [
+        "https://developers.stellar.org/docs/learn/fundamentals/contract-development/storage/state-archival"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "ff2df7a07034b654",
+      "rule_id": "SCP-STOR-001",
+      "title": "Persistent or instance storage written but TTL never extended",
+      "description": "Crate 'modular_account' writes to persistent storage, but no `extend_ttl` call was found anywhere in non-test code; entries may expire and become archived.",
+      "remediation": "Call `env.storage().persistent().extend_ttl(...)` or `env.storage().instance().extend_ttl(...)` on active state transitions so entries remain live.",
+      "category": "storage",
+      "severity": "medium",
+      "confidence": "medium",
+      "method": "heuristic",
+      "file": "modular_account/src/lib.rs",
+      "line_start": 35,
+      "col_start": 18,
+      "line_end": 35,
+      "evidence": "persistent() storage write without extend_ttl in crate",
+      "references": [
+        "https://developers.stellar.org/docs/learn/fundamentals/contract-development/storage/state-archival"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "138ef0e0ed30caf3",
+      "rule_id": "SCP-STOR-001",
+      "title": "Persistent or instance storage written but TTL never extended",
+      "description": "Crate 'multisig_1_of_n_account/contract' writes to instance storage, but no `extend_ttl` call was found anywhere in non-test code; entries may expire and become archived.",
+      "remediation": "Call `env.storage().persistent().extend_ttl(...)` or `env.storage().instance().extend_ttl(...)` on active state transitions so entries remain live.",
+      "category": "storage",
+      "severity": "medium",
+      "confidence": "medium",
+      "method": "heuristic",
+      "file": "multisig_1_of_n_account/contract/src/lib.rs",
+      "line_start": 39,
+      "col_start": 38,
+      "line_end": 39,
+      "evidence": "instance() storage write without extend_ttl in crate",
+      "references": [
+        "https://developers.stellar.org/docs/learn/fundamentals/contract-development/storage/state-archival"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "d5f40444c9aa8f79",
+      "rule_id": "SCP-AUTH-001",
+      "title": "State-changing contract function without require_auth",
+      "description": "Contract function `inc` writes to Soroban storage without a detected `require_auth` or `require_auth_for_args` call.",
+      "remediation": "Call `caller.require_auth()` or `caller.require_auth_for_args(...)` on the authorized Address before mutating contract state, or suppress with a documented rationale if intentionally permissionless.",
+      "category": "auth",
+      "severity": "high",
+      "confidence": "medium",
+      "method": "heuristic",
+      "file": "other_custom_types/src/lib.rs",
+      "line_start": 117,
+      "col_start": 36,
+      "line_end": 117,
+      "evidence": "pub fn inc(env: Env) -> u32 {",
+      "references": [
+        "https://developers.stellar.org/docs/learn/fundamentals/contract-development/authorization"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "79bea7a5e8d7b7f4",
+      "rule_id": "SCP-STOR-001",
+      "title": "Persistent or instance storage written but TTL never extended",
+      "description": "Crate 'other_custom_types' writes to persistent storage, but no `extend_ttl` call was found anywhere in non-test code; entries may expire and become archived.",
+      "remediation": "Call `env.storage().persistent().extend_ttl(...)` or `env.storage().instance().extend_ttl(...)` on active state transitions so entries remain live.",
+      "category": "storage",
+      "severity": "medium",
+      "confidence": "medium",
+      "method": "heuristic",
+      "file": "other_custom_types/src/lib.rs",
+      "line_start": 117,
+      "col_start": 36,
+      "line_end": 117,
+      "evidence": "persistent() storage write without extend_ttl in crate",
+      "references": [
+        "https://developers.stellar.org/docs/learn/fundamentals/contract-development/storage/state-archival"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "e41ce4ff02a41a06",
+      "rule_id": "SCP-AUTH-001",
+      "title": "State-changing contract function without require_auth",
+      "description": "Contract function `set` writes to Soroban storage without a detected `require_auth` or `require_auth_for_args` call.",
+      "remediation": "Call `caller.require_auth()` or `caller.require_auth_for_args(...)` on the authorized Address before mutating contract state, or suppress with a documented rationale if intentionally permissionless.",
+      "category": "auth",
+      "severity": "high",
+      "confidence": "medium",
+      "method": "heuristic",
+      "file": "pause/src/lib.rs",
+      "line_start": 16,
+      "col_start": 34,
+      "line_end": 16,
+      "evidence": "pub fn set(env: Env, paused: bool) {",
+      "references": [
+        "https://developers.stellar.org/docs/learn/fundamentals/contract-development/authorization"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "e07fc8b0843f7f79",
+      "rule_id": "SCP-STOR-001",
+      "title": "Persistent or instance storage written but TTL never extended",
+      "description": "Crate 'pause' writes to instance storage, but no `extend_ttl` call was found anywhere in non-test code; entries may expire and become archived.",
+      "remediation": "Call `env.storage().persistent().extend_ttl(...)` or `env.storage().instance().extend_ttl(...)` on active state transitions so entries remain live.",
+      "category": "storage",
+      "severity": "medium",
+      "confidence": "medium",
+      "method": "heuristic",
+      "file": "pause/src/lib.rs",
+      "line_start": 16,
+      "col_start": 34,
+      "line_end": 16,
+      "evidence": "instance() storage write without extend_ttl in crate",
+      "references": [
+        "https://developers.stellar.org/docs/learn/fundamentals/contract-development/storage/state-archival"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "e86f6a3c31f7cebd",
+      "rule_id": "SCP-STOR-001",
+      "title": "Persistent or instance storage written but TTL never extended",
+      "description": "Crate 'privacy-pools/contract' writes to instance storage, but no `extend_ttl` call was found anywhere in non-test code; entries may expire and become archived.",
+      "remediation": "Call `env.storage().persistent().extend_ttl(...)` or `env.storage().instance().extend_ttl(...)` on active state transitions so entries remain live.",
+      "category": "storage",
+      "severity": "medium",
+      "confidence": "medium",
+      "method": "heuristic",
+      "file": "privacy-pools/contract/src/lib.rs",
+      "line_start": 70,
+      "col_start": 34,
+      "line_end": 70,
+      "evidence": "instance() storage write without extend_ttl in crate",
+      "references": [
+        "https://developers.stellar.org/docs/learn/fundamentals/contract-development/storage/state-archival"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "bd03626286ee4fdd",
+      "rule_id": "SCP-STOR-001",
+      "title": "Persistent or instance storage written but TTL never extended",
+      "description": "Crate 'simple_account' writes to instance storage, but no `extend_ttl` call was found anywhere in non-test code; entries may expire and become archived.",
+      "remediation": "Call `env.storage().persistent().extend_ttl(...)` or `env.storage().instance().extend_ttl(...)` on active state transitions so entries remain live.",
+      "category": "storage",
+      "severity": "medium",
+      "confidence": "medium",
+      "method": "heuristic",
+      "file": "simple_account/src/lib.rs",
+      "line_start": 28,
+      "col_start": 34,
+      "line_end": 28,
+      "evidence": "instance() storage write without extend_ttl in crate",
+      "references": [
+        "https://developers.stellar.org/docs/learn/fundamentals/contract-development/storage/state-archival"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "ae00ca7fd5d59839",
+      "rule_id": "SCP-STOR-001",
+      "title": "Persistent or instance storage written but TTL never extended",
+      "description": "Crate 'single_offer' writes to instance storage, but no `extend_ttl` call was found anywhere in non-test code; entries may expire and become archived.",
+      "remediation": "Call `env.storage().persistent().extend_ttl(...)` or `env.storage().instance().extend_ttl(...)` on active state transitions so entries remain live.",
+      "category": "storage",
+      "severity": "medium",
+      "confidence": "medium",
+      "method": "heuristic",
+      "file": "single_offer/src/lib.rs",
+      "line_start": 163,
+      "col_start": 28,
+      "line_end": 163,
+      "evidence": "instance() storage write without extend_ttl in crate",
+      "references": [
+        "https://developers.stellar.org/docs/learn/fundamentals/contract-development/storage/state-archival"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "8c8ae57ba0cfbbaf",
+      "rule_id": "SCP-STOR-001",
+      "title": "Persistent or instance storage written but TTL never extended",
+      "description": "Crate 'timelock' writes to instance storage, but no `extend_ttl` call was found anywhere in non-test code; entries may expire and become archived.",
+      "remediation": "Call `env.storage().persistent().extend_ttl(...)` or `env.storage().instance().extend_ttl(...)` on active state transitions so entries remain live.",
+      "category": "storage",
+      "severity": "medium",
+      "confidence": "medium",
+      "method": "heuristic",
+      "file": "timelock/src/lib.rs",
+      "line_start": 78,
+      "col_start": 34,
+      "line_end": 78,
+      "evidence": "instance() storage write without extend_ttl in crate",
+      "references": [
+        "https://developers.stellar.org/docs/learn/fundamentals/contract-development/storage/state-archival"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "a557c2f762074a1c",
+      "rule_id": "SCP-AUTH-001",
+      "title": "State-changing contract function without require_auth",
+      "description": "Contract function `setup` writes to Soroban storage without a detected `require_auth` or `require_auth_for_args` call.",
+      "remediation": "Call `caller.require_auth()` or `caller.require_auth_for_args(...)` on the authorized Address before mutating contract state, or suppress with a documented rationale if intentionally permissionless.",
+      "category": "auth",
+      "severity": "high",
+      "confidence": "medium",
+      "method": "heuristic",
+      "file": "ttl/src/lib.rs",
+      "line_start": 19,
+      "col_start": 36,
+      "line_end": 19,
+      "evidence": "pub fn setup(env: Env) {",
+      "references": [
+        "https://developers.stellar.org/docs/learn/fundamentals/contract-development/authorization"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "99367b198a10ced5",
+      "rule_id": "SCP-AUTH-002",
+      "title": "Re-initializable initializer",
+      "description": "Initializer function `setup` writes contract state without checking existing storage via `has` or `get`, allowing repeated initialization.",
+      "remediation": "Prefer Soroban's `__constructor` entrypoint, or guard initialization with `if env.storage().instance().has(&key) { panic!(...) }` before writing state.",
+      "category": "auth",
+      "severity": "high",
+      "confidence": "medium",
+      "method": "heuristic",
+      "file": "ttl/src/lib.rs",
+      "line_start": 19,
+      "col_start": 36,
+      "line_end": 19,
+      "evidence": "pub fn setup(env: Env) {",
+      "references": [
+        "https://developers.stellar.org/docs/learn/fundamentals/contract-development/authorization"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "6fb7e96de59a64cf",
+      "rule_id": "SCP-STOR-001",
+      "title": "Persistent or instance storage written but TTL never extended",
+      "description": "Crate 'upgradeable_contract/new_contract' writes to instance storage, but no `extend_ttl` call was found anywhere in non-test code; entries may expire and become archived.",
+      "remediation": "Call `env.storage().persistent().extend_ttl(...)` or `env.storage().instance().extend_ttl(...)` on active state transitions so entries remain live.",
+      "category": "storage",
+      "severity": "medium",
+      "confidence": "medium",
+      "method": "heuristic",
+      "file": "upgradeable_contract/new_contract/src/lib.rs",
+      "line_start": 22,
+      "col_start": 32,
+      "line_end": 22,
+      "evidence": "instance() storage write without extend_ttl in crate",
+      "references": [
+        "https://developers.stellar.org/docs/learn/fundamentals/contract-development/storage/state-archival"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "4c20d9dec9180e6c",
+      "rule_id": "SCP-STOR-001",
+      "title": "Persistent or instance storage written but TTL never extended",
+      "description": "Crate 'upgradeable_contract/old_contract' writes to instance storage, but no `extend_ttl` call was found anywhere in non-test code; entries may expire and become archived.",
+      "remediation": "Call `env.storage().persistent().extend_ttl(...)` or `env.storage().instance().extend_ttl(...)` on active state transitions so entries remain live.",
+      "category": "storage",
+      "severity": "medium",
+      "confidence": "medium",
+      "method": "heuristic",
+      "file": "upgradeable_contract/old_contract/src/lib.rs",
+      "line_start": 17,
+      "col_start": 32,
+      "line_end": 17,
+      "evidence": "instance() storage write without extend_ttl in crate",
+      "references": [
+        "https://developers.stellar.org/docs/learn/fundamentals/contract-development/storage/state-archival"
+      ],
+      "status": "active"
+    }
+  ],
+  "suppressed": [],
+  "overrides": [],
+  "verdict": {
+    "value": "REVIEW_REQUIRED",
+    "reasons": [
+      "SCP-STOR-001 (medium, heuristic)",
+      "SCP-AUTH-001 (high, heuristic)",
+      "SCP-ARITH-001 (medium, deterministic)",
+      "SCP-AUTH-002 (high, heuristic)"
+    ]
+  },
+  "limitations": [
+    "Not an audit and not a guarantee of safety.",
+    "Static analysis only: SCOPE does not compile or execute project code.",
+    "Heuristic rules can miss issues and can report false positives."
+  ]
+}

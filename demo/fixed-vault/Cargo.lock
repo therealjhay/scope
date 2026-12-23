@@ -1,0 +1,6 @@
+# Committed Cargo.lock pinning dependencies for fixed-vault demo.
+version = 4
+
+[[package]]
+name = "soroban-sdk"
+version = "30.0.0"
