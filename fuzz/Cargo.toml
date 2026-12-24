@@ -12,6 +12,7 @@ libfuzzer-sys = "0.4"
 scope-core = { path = "../crates/scope-core" }
 scope-ingest = { path = "../crates/scope-ingest" }
 scope-rules = { path = "../crates/scope-rules" }
+scope-xdr = { path = "../crates/scope-xdr" }
 tempfile = "3"
 
 [[bin]]
@@ -38,6 +39,13 @@ bench = false
 [[bin]]
 name = "fuzz_soroban_rules"
 path = "fuzz_targets/fuzz_soroban_rules.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_xdr"
+path = "fuzz_targets/fuzz_xdr.rs"
 test = false
 doc = false
 bench = false

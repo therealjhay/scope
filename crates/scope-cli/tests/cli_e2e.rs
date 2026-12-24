@@ -321,3 +321,29 @@ fn p4_sarif_verify_and_opt_in_summary_export() {
             "unsupported report schema_version",
         ));
 }
+
+#[test]
+fn inspect_xdr_rejects_malformed_input_with_exit_1() {
+    let Ok(dir) = tempfile::tempdir() else {
+        return;
+    };
+    let bad = dir.path().join("bad.xdr");
+    assert!(fs::write(&bad, "not-valid-xdr!!!").is_ok());
+
+    scope_cmd()
+        .arg("inspect-xdr")
+        .arg(&bad)
+        .assert()
+        .code(1)
+        .stderr(predicate::str::contains("malformed"));
+}
+
+#[test]
+fn inspect_xdr_reads_stdin_and_rejects_empty_with_exit_1() {
+    scope_cmd()
+        .args(["inspect-xdr", "-"])
+        .write_stdin("")
+        .assert()
+        .code(1)
+        .stderr(predicate::str::contains("empty"));
+}

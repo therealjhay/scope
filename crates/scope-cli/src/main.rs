@@ -14,6 +14,7 @@ mod scan;
 use std::collections::BTreeMap;
 use std::env;
 use std::fs;
+use std::io::{self, Read};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
@@ -27,6 +28,7 @@ use scope_core::{RULES_VERSION, SCHEMA_VERSION, SCOPE_VERSION};
 use scope_ingest::IngestLimits;
 use scope_rules::explain::{find_explanation, format_explanation};
 use scope_rules::registry::IMPLEMENTED_RULES;
+use scope_xdr::{MAX_XDR_INPUT_BYTES, inspect_xdr_bytes, render_xdr_human};
 use serde::Serialize;
 
 use crate::config::{DEFAULT_SCOPE_TOML, ProjectConfig};
@@ -80,6 +82,14 @@ enum Command {
         /// Exit with code 4 on `REVIEW_REQUIRED`.
         #[arg(long)]
         fail_on_review: bool,
+    },
+    /// Decode and inspect a Stellar `TransactionEnvelope` XDR file or stdin (`-`) read-only.
+    InspectXdr {
+        /// Path to a base64 or raw XDR file, or `-` to read from stdin (max 1 MiB).
+        input: String,
+        /// Output format (human or json).
+        #[arg(long, value_enum, default_value_t = RulesListFormat::Human)]
+        format: RulesListFormat,
     },
 }
 
@@ -244,6 +254,10 @@ fn dispatch(cli: Cli) -> Result<ExitCode> {
             policy,
             fail_on_review,
         } => cmd_verify(&report, &policy, fail_on_review),
+        Command::InspectXdr { input, format } => {
+            cmd_inspect_xdr(&input, format)?;
+            Ok(ExitCode::SUCCESS)
+        }
         Command::Scan(args) => cmd_scan(args),
     }
 }
@@ -317,6 +331,34 @@ fn cmd_rules_list(format: RulesListFormat) -> Result<()> {
                     rule.id, rule.severity, rule.method, rule.phase, rule.status, rule.title
                 );
             }
+        }
+    }
+    Ok(())
+}
+
+fn cmd_inspect_xdr(input: &str, format: RulesListFormat) -> Result<()> {
+    let limit = (MAX_XDR_INPUT_BYTES as u64).saturating_add(1);
+    let mut raw = Vec::new();
+    if input == "-" {
+        io::stdin()
+            .take(limit)
+            .read_to_end(&mut raw)
+            .context("failed to read XDR input from stdin")?;
+    } else {
+        let file =
+            fs::File::open(input).with_context(|| format!("failed to open XDR input '{input}'"))?;
+        file.take(limit)
+            .read_to_end(&mut raw)
+            .with_context(|| format!("failed to read XDR input '{input}'"))?;
+    }
+
+    let report = inspect_xdr_bytes(&raw)?;
+    match format {
+        RulesListFormat::Json => {
+            println!("{}", serde_json::to_string_pretty(&report)?);
+        }
+        RulesListFormat::Human => {
+            print!("{}", render_xdr_human(&report));
         }
     }
     Ok(())

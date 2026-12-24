@@ -5,6 +5,7 @@ members = [
     "crates/scope-ingest",
     "crates/scope-rules",
     "crates/scope-adapters",
+    "crates/scope-xdr",
     "crates/scope-cli",
 ]
 exclude = ["fuzz"]

@@ -1,0 +1,17 @@
+[package]
+name = "scope-xdr"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+description = "Read-only bounded Stellar transaction XDR inspector for SCOPE"
+
+[dependencies]
+scope-core = { version = "0.1.0", path = "../scope-core" }
+serde = { version = "1", features = ["derive"] }
+stellar-xdr = { version = "30", features = ["base64"] }
+thiserror = "2"
+
+[lints]
+workspace = true
