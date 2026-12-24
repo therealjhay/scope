@@ -8,6 +8,7 @@ use std::sync::Arc;
 use std::time::Instant;
 
 use anyhow::{Context, Result};
+use scope_adapters::osv::{OsvOptions, run_osv_adapter};
 use scope_core::baseline::{BaselineFile, apply_baseline};
 use scope_core::check::{CheckExecution, CheckRunner, FileEntry, ScanContext};
 use scope_core::ledger::{LedgerInput, SkippedInput, build_ledger};
@@ -22,6 +23,7 @@ use time::format_description::well_known::Rfc3339;
 use uuid::Uuid;
 
 /// Runtime parameters for executing `scope scan`.
+#[allow(clippy::struct_excessive_bools)]
 #[derive(Debug, Clone)]
 pub struct ScanParams {
     /// Active policy specification (`default`, `strict`, `ci`, or TOML path).
@@ -42,6 +44,8 @@ pub struct ScanParams {
     pub overrides: Vec<String>,
     /// Optional path to `.scope-baseline.toml` suppression file.
     pub baseline_path: Option<std::path::PathBuf>,
+    /// Opt-in flag to invoke the local `osv-scanner` binary.
+    pub enable_osv: bool,
 }
 
 /// Outcome of a scan: the structured report plus effective `fail_on_review` flag.
@@ -61,16 +65,10 @@ pub struct ScanOutcome {
 pub fn run_scan(target: &Path, params: &ScanParams) -> Result<ScanOutcome> {
     let wall_start = Instant::now();
     let started_at = timestamp_now(params.deterministic);
-    let scan_id = if params.deterministic {
-        "00000000-0000-0000-0000-000000000000".to_owned()
-    } else {
-        Uuid::new_v4().to_string()
-    };
-
+    let scan_id = make_scan_id(params.deterministic);
     let policy = Policy::load(&params.policy_spec)
         .with_context(|| format!("failed to load policy '{}'", params.policy_spec))?;
     let fail_on_review = policy.verdict.fail_on_review || params.fail_on_review;
-
     let ingest_opts = IngestOptions {
         limits: params.limits,
         exclude_globs: params.exclude_globs.clone(),
@@ -92,9 +90,17 @@ pub fn run_scan(target: &Path, params: &ScanParams) -> Result<ScanOutcome> {
     let mut runner_out = runner.run_all(&checks, &ctx);
 
     let ingest_exec = build_ingest_execution(inventory.limit_exceeded, ctx.files.len());
-    let mut all_executions = Vec::with_capacity(runner_out.executions.len() + 1);
+    let osv_exec = run_optional_osv(
+        target,
+        inventory.kind == scope_core::model::InputKind::Dir,
+        params,
+        &mut runner_out.findings,
+    );
+
+    let mut all_executions = Vec::with_capacity(runner_out.executions.len() + 2);
     all_executions.push(ingest_exec);
     all_executions.extend(runner_out.executions);
+    all_executions.push(osv_exec);
 
     let needs_human: BTreeSet<String> = all_executions
         .iter()
@@ -117,23 +123,17 @@ pub fn run_scan(target: &Path, params: &ScanParams) -> Result<ScanOutcome> {
         }
     }
 
-    let (active_findings, suppressed_findings) = if let Some(bp) = &params.baseline_path {
-        let baseline = BaselineFile::load(bp)?;
-        let today = today_iso(params.deterministic);
-        let outcome = apply_baseline(runner_out.findings, &baseline, &today);
-        (outcome.active, outcome.suppressed)
-    } else {
-        (runner_out.findings, Vec::new())
-    };
+    let baseline_res = apply_optional_baseline(
+        runner_out.findings,
+        params.baseline_path.as_deref(),
+        params.deterministic,
+    )?;
+    let (active_findings, suppressed_findings) = baseline_res;
 
     let verdict = evaluate_verdict(&policy, &ledger, &active_findings, &needs_human);
 
     let completed_at = timestamp_now(params.deterministic);
-    let duration_ms = if params.deterministic {
-        0
-    } else {
-        u64::try_from(wall_start.elapsed().as_millis()).unwrap_or(u64::MAX)
-    };
+    let duration_ms = elapsed_ms(wall_start, params.deterministic);
 
     let (schema_version, scope_version, rules_version) = ScanReport::default_versions();
     let report = ScanReport {
@@ -151,7 +151,11 @@ pub fn run_scan(target: &Path, params: &ScanParams) -> Result<ScanOutcome> {
         },
         policy: policy.info(),
         environment: EnvironmentInfo::current(),
-        network_context: "none".to_owned(),
+        network_context: if params.enable_osv {
+            "osv.dev (adapter.osv)".to_owned()
+        } else {
+            "none".to_owned()
+        },
         ecosystem,
         ledger,
         findings: active_findings,
@@ -165,6 +169,46 @@ pub fn run_scan(target: &Path, params: &ScanParams) -> Result<ScanOutcome> {
         report,
         fail_on_review,
     })
+}
+
+fn run_optional_osv(
+    target: &Path,
+    is_dir: bool,
+    params: &ScanParams,
+    findings: &mut Vec<scope_core::model::Finding>,
+) -> CheckExecution {
+    let osv_out = run_osv_adapter(
+        target,
+        is_dir,
+        &OsvOptions {
+            enabled: params.enable_osv,
+            deterministic: params.deterministic,
+            ..OsvOptions::default()
+        },
+    );
+    if !osv_out.findings.is_empty() {
+        findings.extend(osv_out.findings);
+        findings.sort_by(|a, b| a.sort_key().cmp(&b.sort_key()));
+    }
+    osv_out.execution
+}
+
+fn apply_optional_baseline(
+    findings: Vec<scope_core::model::Finding>,
+    baseline_path: Option<&Path>,
+    deterministic: bool,
+) -> Result<(
+    Vec<scope_core::model::Finding>,
+    Vec<scope_core::model::Finding>,
+)> {
+    if let Some(bp) = baseline_path {
+        let baseline = BaselineFile::load(bp)?;
+        let today = today_iso(deterministic);
+        let outcome = apply_baseline(findings, &baseline, &today);
+        Ok((outcome.active, outcome.suppressed))
+    } else {
+        Ok((findings, Vec::new()))
+    }
 }
 
 fn convert_inventory(inventory: &scope_ingest::Inventory) -> (Vec<FileEntry>, Vec<SkippedInput>) {
@@ -229,6 +273,22 @@ fn today_iso(deterministic: bool) -> String {
         u8::from(dt.month()),
         dt.day()
     )
+}
+
+fn make_scan_id(deterministic: bool) -> String {
+    if deterministic {
+        "00000000-0000-0000-0000-000000000000".to_owned()
+    } else {
+        Uuid::new_v4().to_string()
+    }
+}
+
+fn elapsed_ms(start: Instant, deterministic: bool) -> u64 {
+    if deterministic {
+        0
+    } else {
+        u64::try_from(start.elapsed().as_millis()).unwrap_or(u64::MAX)
+    }
 }
 
 fn timestamp_now(deterministic: bool) -> String {

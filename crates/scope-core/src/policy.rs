@@ -39,6 +39,7 @@ pub const KNOWN_CHECK_IDS: &[&str] = &[
     "SCP-ARITH-002",
     "SCP-TX-001",
     "SCP-TX-002",
+    "adapter.osv",
 ];
 
 /// Errors produced when loading or validating a policy file.

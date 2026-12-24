@@ -19,6 +19,7 @@ use std::process::ExitCode;
 
 use anyhow::{Context, Result, bail};
 use clap::{Args, Parser, Subcommand, ValueEnum};
+use scope_adapters::osv::detect_osv_version;
 use scope_core::check::CheckRunner;
 use scope_core::model::ScanReport;
 use scope_core::policy::{Policy, evaluate_verdict};
@@ -170,6 +171,9 @@ struct ScanArgs {
     /// Override maximum total bytes read per scan.
     #[arg(long)]
     max_total_bytes: Option<u64>,
+    /// Opt in to invoking local `osv-scanner` for dependency vulnerability lookup (uses network via osv.dev).
+    #[arg(long)]
+    enable_osv: bool,
 }
 
 #[derive(Debug, Serialize)]
@@ -276,7 +280,11 @@ fn cmd_doctor() {
         env::consts::ARCH
     );
     println!("  embedded_policies: default, strict, ci");
-    println!("  network:          none");
+    println!("  network:          none (unless --enable-osv is passed)");
+    match detect_osv_version("osv-scanner") {
+        Some(ver) => println!("  adapter.osv:      available (osv-scanner {ver})"),
+        None => println!("  adapter.osv:      unavailable (osv-scanner not found on PATH)"),
+    }
     println!("  max_files:        {}", limits.max_files);
     println!("  max_file_size:    {} bytes", limits.max_file_size);
     println!("  max_total_bytes:  {} bytes", limits.max_total_bytes);
@@ -424,18 +432,13 @@ fn cmd_scan(args: ScanArgs) -> Result<ExitCode> {
         overrides.push("--fail-on-review".to_owned());
     }
 
-    let baseline_path = if let Some(p) = args.baseline {
-        Some(p)
-    } else if args.path.is_dir() {
-        let default_baseline = args.path.join(".scope-baseline.toml");
-        if default_baseline.is_file() {
-            Some(default_baseline)
-        } else {
-            None
-        }
-    } else {
-        None
-    };
+    let baseline_path = resolve_baseline_path(&args.path, args.baseline);
+
+    if args.enable_osv {
+        eprintln!(
+            "note: --enable-osv active; invoking local osv-scanner (queries osv.dev with dependency metadata only; no source code uploaded)"
+        );
+    }
 
     let params = ScanParams {
         policy_spec,
@@ -447,6 +450,7 @@ fn cmd_scan(args: ScanArgs) -> Result<ExitCode> {
         deterministic,
         overrides,
         baseline_path,
+        enable_osv: args.enable_osv,
     };
 
     let outcome = run_scan(&args.path, &params)?;
@@ -482,6 +486,19 @@ fn cmd_scan(args: ScanArgs) -> Result<ExitCode> {
         .value
         .exit_code(outcome.fail_on_review);
     Ok(ExitCode::from(exit))
+}
+
+fn resolve_baseline_path(target: &Path, explicit: Option<PathBuf>) -> Option<PathBuf> {
+    if explicit.is_some() {
+        return explicit;
+    }
+    if target.is_dir() {
+        let candidate = target.join(".scope-baseline.toml");
+        if candidate.is_file() {
+            return Some(candidate);
+        }
+    }
+    None
 }
 
 fn write_opt_in_summary(path: &Path, report: &ScanReport) -> Result<()> {
