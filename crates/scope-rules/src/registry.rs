@@ -15,6 +15,10 @@ use crate::parse::SorobanParseCheck;
 use crate::sec001::SecretSeedCheck;
 use crate::stor001::MissingTtlExtensionCheck;
 use crate::sup001::MissingCargoLockCheck;
+use crate::v05_rules::{
+    NarrowingCastCheck, UnauthenticatedUpgradeCheck, UnboundedStorageGrowthCheck,
+    UnpinnedDependencyCheck, UntrustedCrossContractCallCheck,
+};
 
 /// Stability status of a rule (PRD section 8.1).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -93,6 +97,46 @@ pub const IMPLEMENTED_RULES: &[RuleMeta] = &[
         phase: "phase-2",
         status: RuleStatus::Stable,
     },
+    RuleMeta {
+        id: "SCP-AUTH-003",
+        title: "Contract upgrade call without require_auth",
+        severity: Severity::High,
+        method: Method::Heuristic,
+        phase: "phase-4",
+        status: RuleStatus::Stable,
+    },
+    RuleMeta {
+        id: "SCP-XCALL-001",
+        title: "Cross-contract call to a caller-supplied address",
+        severity: Severity::Medium,
+        method: Method::Heuristic,
+        phase: "phase-4",
+        status: RuleStatus::Stable,
+    },
+    RuleMeta {
+        id: "SCP-STOR-002",
+        title: "Unbounded growth of a stored collection",
+        severity: Severity::Medium,
+        method: Method::Heuristic,
+        phase: "phase-4",
+        status: RuleStatus::Stable,
+    },
+    RuleMeta {
+        id: "SCP-SUP-002",
+        title: "Wildcard version or unpinned git dependency",
+        severity: Severity::Low,
+        method: Method::Deterministic,
+        phase: "phase-4",
+        status: RuleStatus::Stable,
+    },
+    RuleMeta {
+        id: "SCP-ARITH-002",
+        title: "Narrowing integer cast",
+        severity: Severity::Low,
+        method: Method::Heuristic,
+        phase: "phase-4",
+        status: RuleStatus::Stable,
+    },
 ];
 
 /// Returns all implemented checks ready for [`scope_core::check::CheckRunner`].
@@ -106,5 +150,10 @@ pub fn all_checks() -> Vec<Arc<dyn Check>> {
         Arc::new(MissingAuthCheck),
         Arc::new(ReinitializableInitCheck),
         Arc::new(MissingTtlExtensionCheck),
+        Arc::new(UnauthenticatedUpgradeCheck),
+        Arc::new(UntrustedCrossContractCallCheck),
+        Arc::new(UnboundedStorageGrowthCheck),
+        Arc::new(UnpinnedDependencyCheck),
+        Arc::new(NarrowingCastCheck),
     ]
 }

@@ -13,6 +13,10 @@ use scope_rules::auth002::ReinitializableInitCheck;
 use scope_rules::parse::RustParseCache;
 use scope_rules::stor001::MissingTtlExtensionCheck;
 use scope_rules::sup001::MissingCargoLockCheck;
+use scope_rules::v05_rules::{
+    NarrowingCastCheck, UnauthenticatedUpgradeCheck, UnboundedStorageGrowthCheck,
+    UnpinnedDependencyCheck, UntrustedCrossContractCallCheck,
+};
 
 fn fixture_ctx(rel: &str) -> ScanContext {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -135,4 +139,56 @@ fn scp_stor_001_fixtures() {
         let ctx = fixture_ctx(neg);
         assert_eq!(MissingTtlExtensionCheck.run(&ctx).findings.len(), 0);
     }
+}
+
+#[test]
+fn scp_v05_rules_fixtures() {
+    let pos_auth3 = fixture_ctx("fixtures/rules/SCP-AUTH-003/positive/unauthed_upgrade");
+    assert_eq!(
+        UnauthenticatedUpgradeCheck.run(&pos_auth3).findings.len(),
+        1
+    );
+    let neg_auth3 = fixture_ctx("fixtures/rules/SCP-AUTH-003/negative/authed_upgrade");
+    assert_eq!(
+        UnauthenticatedUpgradeCheck.run(&neg_auth3).findings.len(),
+        0
+    );
+
+    let pos_xcall = fixture_ctx("fixtures/rules/SCP-XCALL-001/positive/caller_target");
+    assert_eq!(
+        UntrustedCrossContractCallCheck
+            .run(&pos_xcall)
+            .findings
+            .len(),
+        1
+    );
+    let neg_xcall = fixture_ctx("fixtures/rules/SCP-XCALL-001/negative/checked_target");
+    assert_eq!(
+        UntrustedCrossContractCallCheck
+            .run(&neg_xcall)
+            .findings
+            .len(),
+        0
+    );
+
+    let pos_stor2 = fixture_ctx("fixtures/rules/SCP-STOR-002/positive/unbounded_vec");
+    assert_eq!(
+        UnboundedStorageGrowthCheck.run(&pos_stor2).findings.len(),
+        1
+    );
+    let neg_stor2 = fixture_ctx("fixtures/rules/SCP-STOR-002/negative/bounded_vec");
+    assert_eq!(
+        UnboundedStorageGrowthCheck.run(&neg_stor2).findings.len(),
+        0
+    );
+
+    let pos_sup2 = fixture_ctx("fixtures/rules/SCP-SUP-002/positive/wildcard_dep");
+    assert_eq!(UnpinnedDependencyCheck.run(&pos_sup2).findings.len(), 1);
+    let neg_sup2 = fixture_ctx("fixtures/rules/SCP-SUP-002/negative/pinned_dep");
+    assert_eq!(UnpinnedDependencyCheck.run(&neg_sup2).findings.len(), 0);
+
+    let pos_arith2 = fixture_ctx("fixtures/rules/SCP-ARITH-002/positive/i128_to_u32");
+    assert_eq!(NarrowingCastCheck.run(&pos_arith2).findings.len(), 1);
+    let neg_arith2 = fixture_ctx("fixtures/rules/SCP-ARITH-002/negative/u32_to_i128");
+    assert_eq!(NarrowingCastCheck.run(&neg_arith2).findings.len(), 0);
 }

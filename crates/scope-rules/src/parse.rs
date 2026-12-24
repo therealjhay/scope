@@ -46,6 +46,7 @@ pub struct StateWriteInfo {
 }
 
 /// Extracted summary of a `pub fn` inside a `#[contractimpl]` block.
+#[allow(clippy::struct_excessive_bools)]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ContractFnInfo {
     /// Function identifier name.
@@ -62,6 +63,20 @@ pub struct ContractFnInfo {
     pub has_storage_read: bool,
     /// Function/method names invoked directly in this body (for one-level helper lookup).
     pub called_fns: BTreeSet<String>,
+    /// 1-based `(line, col)` of `update_current_contract_wasm` calls.
+    pub upgrade_calls: Vec<(usize, usize)>,
+    /// Function parameter identifiers typed as `Address`.
+    pub address_params: BTreeSet<String>,
+    /// Generated `*Client::new(..., &arg)` identifier arguments `(ident, line, col)`.
+    pub client_ctor_args: Vec<(String, usize, usize)>,
+    /// Whether the body contains a comparison operator (`==`, `!=`, `<`, `<=`, `>`, `>=`).
+    pub has_comparison: bool,
+    /// Whether the body grows a collection (`push_back`, `push_front`, `push`, `insert`, `append`).
+    pub has_collection_growth: bool,
+    /// Whether the body calls `.len()`.
+    pub has_len_check: bool,
+    /// Narrowing integer `as` casts `(ident, from_ty, to_ty, line, col)`.
+    pub narrowing_casts: Vec<(String, String, String, usize, usize)>,
 }
 
 /// Extracted summary of any non-test function or method (used for one-level helper resolution).
@@ -261,7 +276,7 @@ impl<'ast> Visit<'ast> for FileExtractor<'_> {
         if has_cfg_test_attr(&node.attrs) {
             return;
         }
-        let body = analyze_block(&node.block);
+        let body = analyze_block(&node.block, &BTreeMap::new());
         self.out.has_extend_ttl |= body.has_extend_ttl;
         self.out.all_state_writes.extend(body.state_writes.clone());
         self.out.helpers.push(HelperFnInfo {
@@ -283,7 +298,8 @@ impl<'ast> Visit<'ast> for FileExtractor<'_> {
                 if has_cfg_test_attr(&method.attrs) {
                     continue;
                 }
-                let body = analyze_block(&method.block);
+                let (address_params, int_params) = extract_sig_params(&method.sig);
+                let body = analyze_block(&method.block, &int_params);
                 self.out.has_extend_ttl |= body.has_extend_ttl;
                 self.out.all_state_writes.extend(body.state_writes.clone());
 
@@ -309,6 +325,13 @@ impl<'ast> Visit<'ast> for FileExtractor<'_> {
                         has_auth: body.has_auth,
                         has_storage_read: body.has_storage_read,
                         called_fns: body.called_fns,
+                        upgrade_calls: body.upgrade_calls,
+                        address_params,
+                        client_ctor_args: body.client_ctor_args,
+                        has_comparison: body.has_comparison,
+                        has_collection_growth: body.has_collection_growth,
+                        has_len_check: body.has_len_check,
+                        narrowing_casts: body.narrowing_casts,
                     });
                 }
             }
@@ -316,21 +339,77 @@ impl<'ast> Visit<'ast> for FileExtractor<'_> {
     }
 }
 
+fn extract_sig_params(sig: &syn::Signature) -> (BTreeSet<String>, BTreeMap<String, String>) {
+    let mut address_params = BTreeSet::new();
+    let mut int_params = BTreeMap::new();
+    for input in &sig.inputs {
+        let syn::FnArg::Typed(pat_ty) = input else {
+            continue;
+        };
+        let syn::Pat::Ident(pat_ident) = &*pat_ty.pat else {
+            continue;
+        };
+        let param_name = pat_ident.ident.to_string();
+        if let Some(ty_ident) = last_type_ident(&pat_ty.ty) {
+            if ty_ident == "Address" {
+                address_params.insert(param_name.clone());
+            }
+            if int_bit_width(&ty_ident).is_some() {
+                int_params.insert(param_name, ty_ident);
+            }
+        }
+    }
+    (address_params, int_params)
+}
+
+fn last_type_ident(ty: &syn::Type) -> Option<String> {
+    match ty {
+        syn::Type::Path(tp) => tp.path.segments.last().map(|s| s.ident.to_string()),
+        syn::Type::Reference(tr) => last_type_ident(&tr.elem),
+        _ => None,
+    }
+}
+
+fn int_bit_width(ty: &str) -> Option<u8> {
+    match ty {
+        "i8" | "u8" => Some(8),
+        "i16" | "u16" => Some(16),
+        "i32" | "u32" => Some(32),
+        "i64" | "u64" => Some(64),
+        "i128" | "u128" => Some(128),
+        _ => None,
+    }
+}
+
+#[allow(clippy::struct_excessive_bools)]
 struct BodyAnalysis {
     state_writes: Vec<StateWriteInfo>,
     has_auth: bool,
     has_storage_read: bool,
     has_extend_ttl: bool,
     called_fns: BTreeSet<String>,
+    upgrade_calls: Vec<(usize, usize)>,
+    client_ctor_args: Vec<(String, usize, usize)>,
+    has_comparison: bool,
+    has_collection_growth: bool,
+    has_len_check: bool,
+    narrowing_casts: Vec<(String, String, String, usize, usize)>,
 }
 
-fn analyze_block(block: &syn::Block) -> BodyAnalysis {
+fn analyze_block(block: &syn::Block, int_params: &BTreeMap<String, String>) -> BodyAnalysis {
     let mut visitor = BodyVisitor {
+        int_params,
         state_writes: Vec::new(),
         has_auth: false,
         has_storage_read: false,
         has_extend_ttl: false,
         called_fns: BTreeSet::new(),
+        upgrade_calls: Vec::new(),
+        client_ctor_args: Vec::new(),
+        has_comparison: false,
+        has_collection_growth: false,
+        has_len_check: false,
+        narrowing_casts: Vec::new(),
     };
     visitor.visit_block(block);
     BodyAnalysis {
@@ -339,18 +418,32 @@ fn analyze_block(block: &syn::Block) -> BodyAnalysis {
         has_storage_read: visitor.has_storage_read,
         has_extend_ttl: visitor.has_extend_ttl,
         called_fns: visitor.called_fns,
+        upgrade_calls: visitor.upgrade_calls,
+        client_ctor_args: visitor.client_ctor_args,
+        has_comparison: visitor.has_comparison,
+        has_collection_growth: visitor.has_collection_growth,
+        has_len_check: visitor.has_len_check,
+        narrowing_casts: visitor.narrowing_casts,
     }
 }
 
-struct BodyVisitor {
+#[allow(clippy::struct_excessive_bools)]
+struct BodyVisitor<'a> {
+    int_params: &'a BTreeMap<String, String>,
     state_writes: Vec<StateWriteInfo>,
     has_auth: bool,
     has_storage_read: bool,
     has_extend_ttl: bool,
     called_fns: BTreeSet<String>,
+    upgrade_calls: Vec<(usize, usize)>,
+    client_ctor_args: Vec<(String, usize, usize)>,
+    has_comparison: bool,
+    has_collection_growth: bool,
+    has_len_check: bool,
+    narrowing_casts: Vec<(String, String, String, usize, usize)>,
 }
 
-impl<'ast> Visit<'ast> for BodyVisitor {
+impl<'ast> Visit<'ast> for BodyVisitor<'_> {
     fn visit_expr_method_call(&mut self, node: &'ast syn::ExprMethodCall) {
         let method_name = node.method.to_string();
         self.called_fns.insert(method_name.clone());
@@ -363,6 +456,20 @@ impl<'ast> Visit<'ast> for BodyVisitor {
         }
         if method_name == "extend_ttl" {
             self.has_extend_ttl = true;
+        }
+        if method_name == "update_current_contract_wasm" {
+            let start = node.method.span().start();
+            self.upgrade_calls
+                .push((start.line.max(1), start.column + 1));
+        }
+        if method_name == "len" {
+            self.has_len_check = true;
+        }
+        if matches!(
+            method_name.as_str(),
+            "push_back" | "push_front" | "push" | "insert" | "append"
+        ) {
+            self.has_collection_growth = true;
         }
 
         if let Some(tier) = storage_tier_in_receiver(&node.receiver) {
@@ -383,12 +490,76 @@ impl<'ast> Visit<'ast> for BodyVisitor {
     }
 
     fn visit_expr_call(&mut self, node: &'ast syn::ExprCall) {
-        if let syn::Expr::Path(path) = &*node.func
-            && let Some(last) = path.path.segments.last()
-        {
-            self.called_fns.insert(last.ident.to_string());
+        if let syn::Expr::Path(path) = &*node.func {
+            let segs: Vec<String> = path
+                .path
+                .segments
+                .iter()
+                .map(|s| s.ident.to_string())
+                .collect();
+            if let Some(last) = segs.last() {
+                self.called_fns.insert(last.clone());
+            }
+            if segs.len() >= 2
+                && segs[segs.len() - 1] == "new"
+                && segs[segs.len() - 2].ends_with("Client")
+            {
+                for arg in &node.args {
+                    if let Some(ident) = extract_arg_ident(arg) {
+                        let start = arg.span().start();
+                        self.client_ctor_args
+                            .push((ident, start.line.max(1), start.column + 1));
+                    }
+                }
+            }
         }
         visit::visit_expr_call(self, node);
+    }
+
+    fn visit_expr_binary(&mut self, node: &'ast syn::ExprBinary) {
+        if matches!(
+            node.op,
+            syn::BinOp::Eq(_)
+                | syn::BinOp::Ne(_)
+                | syn::BinOp::Lt(_)
+                | syn::BinOp::Le(_)
+                | syn::BinOp::Gt(_)
+                | syn::BinOp::Ge(_)
+        ) {
+            self.has_comparison = true;
+        }
+        visit::visit_expr_binary(self, node);
+    }
+
+    fn visit_expr_cast(&mut self, node: &'ast syn::ExprCast) {
+        if let Some(ident) = extract_arg_ident(&node.expr)
+            && let Some(from_ty) = self.int_params.get(&ident)
+            && let Some(to_ty) = last_type_ident(&node.ty)
+            && let (Some(from_bits), Some(to_bits)) =
+                (int_bit_width(from_ty), int_bit_width(&to_ty))
+            && from_bits > to_bits
+        {
+            let start = node.as_token.span().start();
+            self.narrowing_casts.push((
+                ident,
+                from_ty.clone(),
+                to_ty,
+                start.line.max(1),
+                start.column + 1,
+            ));
+        }
+        visit::visit_expr_cast(self, node);
+    }
+}
+
+fn extract_arg_ident(expr: &syn::Expr) -> Option<String> {
+    match expr {
+        syn::Expr::Path(p) if p.path.segments.len() == 1 => {
+            p.path.segments.first().map(|s| s.ident.to_string())
+        }
+        syn::Expr::Reference(r) => extract_arg_ident(&r.expr),
+        syn::Expr::Paren(p) => extract_arg_ident(&p.expr),
+        _ => None,
     }
 }
 

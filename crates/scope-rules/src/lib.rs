@@ -13,6 +13,7 @@ pub mod registry;
 pub mod sec001;
 pub mod stor001;
 pub mod sup001;
+pub mod v05_rules;
 
 use scope_core::RULES_VERSION;
 
