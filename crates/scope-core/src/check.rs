@@ -379,7 +379,7 @@ mod tests {
             true
         }
         fn run(&self, _ctx: &ScanContext) -> CheckResult {
-            thread::sleep(Duration::from_millis(250));
+            thread::sleep(Duration::from_millis(800));
             CheckResult::completed(vec![], vec![])
         }
     }
@@ -432,7 +432,7 @@ mod tests {
         let checks: Vec<Arc<dyn Check>> = vec![Arc::new(PanickingCheck), Arc::new(SlowCheck)];
         let runner = CheckRunner {
             threads: 2,
-            per_check_timeout: Duration::from_millis(50),
+            per_check_timeout: Duration::from_millis(300),
         };
 
         let out = runner.run_all(&checks, &ctx);
