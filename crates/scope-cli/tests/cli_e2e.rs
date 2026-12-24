@@ -3,7 +3,7 @@
 #![forbid(unsafe_code)]
 
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use assert_cmd::Command;
 use predicates::prelude::*;
@@ -244,4 +244,80 @@ fn p1_12_deterministic_mode_is_byte_identical_across_thread_counts() {
         .args(["scan", missing.to_string_lossy().as_ref()])
         .assert()
         .code(1);
+}
+
+#[test]
+fn p4_sarif_verify_and_opt_in_summary_export() {
+    let tmp = tempdir().ok();
+    assert!(tmp.is_some());
+    let Some(tmp) = tmp else { return };
+
+    let vault = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../demo/vulnerable-vault");
+    let report_json = tmp.path().join("report.json");
+    let summary_json = tmp.path().join("summary.json");
+
+    // Scan with --summary-out and JSON output.
+    scope_cmd()
+        .args([
+            "scan",
+            vault.to_string_lossy().as_ref(),
+            "--format",
+            "json",
+            "--output",
+            report_json.to_string_lossy().as_ref(),
+            "--summary-out",
+            summary_json.to_string_lossy().as_ref(),
+        ])
+        .assert()
+        .code(2);
+
+    // P4-08: summary contains ONLY version, verdict, coverage_pct, rule counts — no paths or names.
+    let sum_text = fs::read_to_string(&summary_json).unwrap_or_default();
+    assert!(sum_text.contains("\"scope_version\""));
+    assert!(sum_text.contains("\"BLOCKED\""));
+    assert!(sum_text.contains("\"SCP-SEC-001\""));
+    assert!(!sum_text.contains("vulnerable-vault"));
+    assert!(!sum_text.contains("dev.env"));
+    assert!(!sum_text.contains("src/lib.rs"));
+
+    // P4-02: SARIF 2.1.0 output.
+    let sarif_out = scope_cmd()
+        .args([
+            "scan",
+            vault.to_string_lossy().as_ref(),
+            "--format",
+            "sarif",
+        ])
+        .assert()
+        .code(2)
+        .get_output()
+        .stdout
+        .clone();
+    let sarif_val: serde_json::Value = serde_json::from_slice(&sarif_out).unwrap_or_default();
+    assert_eq!(
+        sarif_val.get("version").and_then(serde_json::Value::as_str),
+        Some("2.1.0")
+    );
+
+    // P4-06: scope verify re-evaluates without running new checks, and rejects bad schema versions.
+    scope_cmd()
+        .args([
+            "verify",
+            report_json.to_string_lossy().as_ref(),
+            "--policy",
+            "strict",
+        ])
+        .assert()
+        .code(2)
+        .stdout(predicate::str::contains("no new checks ran"));
+
+    let bad_schema = tmp.path().join("bad.json");
+    assert!(fs::write(&bad_schema, r#"{"schema_version": "99"}"#).is_ok());
+    scope_cmd()
+        .args(["verify", bad_schema.to_string_lossy().as_ref()])
+        .assert()
+        .code(1)
+        .stderr(predicate::str::contains(
+            "unsupported report schema_version",
+        ));
 }

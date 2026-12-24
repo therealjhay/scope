@@ -8,15 +8,20 @@
 mod config;
 mod output;
 mod render;
+mod sarif;
 mod scan;
 
+use std::collections::BTreeMap;
 use std::env;
+use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use anyhow::{Result, bail};
+use anyhow::{Context, Result, bail};
 use clap::{Args, Parser, Subcommand, ValueEnum};
 use scope_core::check::CheckRunner;
+use scope_core::model::ScanReport;
+use scope_core::policy::{Policy, evaluate_verdict};
 use scope_core::{RULES_VERSION, SCHEMA_VERSION, SCOPE_VERSION};
 use scope_ingest::IngestLimits;
 use scope_rules::explain::{find_explanation, format_explanation};
@@ -26,6 +31,7 @@ use serde::Serialize;
 use crate::config::{DEFAULT_SCOPE_TOML, ProjectConfig};
 use crate::output::write_atomic;
 use crate::render::{RenderOptions, format_verdict_line, render_human};
+use crate::sarif::render_sarif;
 use crate::scan::{ScanParams, run_scan};
 
 #[derive(Debug, Parser)]
@@ -63,6 +69,17 @@ enum Command {
         #[command(subcommand)]
         action: RulesAction,
     },
+    /// Re-evaluate a saved Schema v1 JSON report against a named or custom policy (no new checks run).
+    Verify {
+        /// Path to a saved SCOPE JSON report.
+        report: PathBuf,
+        /// Policy name (default, strict, ci) or TOML policy file path.
+        #[arg(long, default_value = "default")]
+        policy: String,
+        /// Exit with code 4 on `REVIEW_REQUIRED`.
+        #[arg(long)]
+        fail_on_review: bool,
+    },
 }
 
 #[derive(Debug, Subcommand)]
@@ -70,8 +87,8 @@ enum RulesAction {
     /// List implemented rules with severity, method, phase, and status.
     List {
         /// Output format (human or json).
-        #[arg(long, value_enum, default_value_t = OutputFormat::Human)]
-        format: OutputFormat,
+        #[arg(long, value_enum, default_value_t = RulesListFormat::Human)]
+        format: RulesListFormat,
     },
     /// Show detailed rationale, detection scope, limits, example, and fix for a rule.
     Explain {
@@ -82,6 +99,13 @@ enum RulesAction {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 enum OutputFormat {
+    Human,
+    Json,
+    Sarif,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
+enum RulesListFormat {
     Human,
     Json,
 }
@@ -107,6 +131,9 @@ struct ScanArgs {
     /// Write report atomically to FILE (stdout receives only a one-line verdict summary).
     #[arg(long)]
     output: Option<PathBuf>,
+    /// Write privacy-safe opt-in summary (version, verdict, coverage %, rule counts only) to FILE.
+    #[arg(long)]
+    summary_out: Option<PathBuf>,
     /// Omit evidence snippets from all output.
     #[arg(long)]
     no_snippets: bool,
@@ -208,6 +235,11 @@ fn dispatch(cli: Cli) -> Result<ExitCode> {
             print!("{}", format_explanation(exp));
             Ok(ExitCode::SUCCESS)
         }
+        Command::Verify {
+            report,
+            policy,
+            fail_on_review,
+        } => cmd_verify(&report, &policy, fail_on_review),
         Command::Scan(args) => cmd_scan(args),
     }
 }
@@ -261,12 +293,12 @@ fn cmd_init(force: bool) -> Result<()> {
     Ok(())
 }
 
-fn cmd_rules_list(format: OutputFormat) -> Result<()> {
+fn cmd_rules_list(format: RulesListFormat) -> Result<()> {
     match format {
-        OutputFormat::Json => {
+        RulesListFormat::Json => {
             println!("{}", serde_json::to_string_pretty(IMPLEMENTED_RULES)?);
         }
-        OutputFormat::Human => {
+        RulesListFormat::Human => {
             println!(
                 "{:<16} {:<10} {:<14} {:<10} {:<13} TITLE",
                 "ID", "SEVERITY", "METHOD", "PHASE", "STATUS"
@@ -280,6 +312,62 @@ fn cmd_rules_list(format: OutputFormat) -> Result<()> {
         }
     }
     Ok(())
+}
+
+fn cmd_verify(report_path: &Path, policy_spec: &str, fail_on_review: bool) -> Result<ExitCode> {
+    let raw = fs::read_to_string(report_path)
+        .with_context(|| format!("failed to read report '{}'", report_path.display()))?;
+
+    let val: serde_json::Value = serde_json::from_str(&raw)
+        .with_context(|| format!("invalid JSON in report '{}'", report_path.display()))?;
+    let version = val
+        .get("schema_version")
+        .and_then(serde_json::Value::as_str)
+        .unwrap_or("<missing>");
+    if version != SCHEMA_VERSION {
+        bail!("unsupported report schema_version '{version}' (supported: '{SCHEMA_VERSION}')");
+    }
+
+    let report: ScanReport = serde_json::from_value(val).with_context(|| {
+        format!(
+            "report '{}' does not match Schema v1",
+            report_path.display()
+        )
+    })?;
+
+    let policy = Policy::load(policy_spec)
+        .with_context(|| format!("failed to load policy '{policy_spec}'"))?;
+    let effective_fail_on_review = policy.verdict.fail_on_review || fail_on_review;
+    let verdict = evaluate_verdict(
+        &policy,
+        &report.ledger,
+        &report.findings,
+        &std::collections::BTreeSet::new(),
+    );
+
+    println!("SCOPE verify (policy {}@{})", policy.id, policy.version);
+    println!("Note: no new checks ran; verdict re-evaluated from saved report evidence.");
+    if verdict.reasons.is_empty() {
+        println!("VERDICT: {:?}", verdict.value);
+    } else {
+        println!(
+            "VERDICT: {:?}   decided by: {}",
+            verdict.value,
+            verdict.reasons.join("; ")
+        );
+    }
+
+    Ok(ExitCode::from(
+        verdict.value.exit_code(effective_fail_on_review),
+    ))
+}
+
+#[derive(Debug, Serialize)]
+struct OptInSummary<'a> {
+    scope_version: &'a str,
+    verdict: scope_core::model::VerdictValue,
+    coverage_pct: f64,
+    finding_counts_by_rule: BTreeMap<&'a str, usize>,
 }
 
 fn cmd_scan(args: ScanArgs) -> Result<ExitCode> {
@@ -366,6 +454,7 @@ fn cmd_scan(args: ScanArgs) -> Result<ExitCode> {
 
     let rendered = match args.format {
         OutputFormat::Json => format!("{}\n", serde_json::to_string_pretty(&outcome.report)?),
+        OutputFormat::Sarif => render_sarif(&outcome.report)?,
         OutputFormat::Human => render_human(
             &outcome.report,
             RenderOptions {
@@ -375,6 +464,10 @@ fn cmd_scan(args: ScanArgs) -> Result<ExitCode> {
             },
         ),
     };
+
+    if let Some(summary_path) = args.summary_out {
+        write_opt_in_summary(&summary_path, &outcome.report)?;
+    }
 
     if let Some(out_path) = args.output {
         write_atomic(&out_path, rendered.as_bytes())?;
@@ -389,4 +482,19 @@ fn cmd_scan(args: ScanArgs) -> Result<ExitCode> {
         .value
         .exit_code(outcome.fail_on_review);
     Ok(ExitCode::from(exit))
+}
+
+fn write_opt_in_summary(path: &Path, report: &ScanReport) -> Result<()> {
+    let mut counts: BTreeMap<&str, usize> = BTreeMap::new();
+    for f in &report.findings {
+        *counts.entry(f.rule_id.as_str()).or_insert(0) += 1;
+    }
+    let summary = OptInSummary {
+        scope_version: &report.scope_version,
+        verdict: report.verdict.value,
+        coverage_pct: report.ledger.coverage_pct,
+        finding_counts_by_rule: counts,
+    };
+    let summary_json = format!("{}\n", serde_json::to_string_pretty(&summary)?);
+    write_atomic(path, summary_json.as_bytes())
 }
