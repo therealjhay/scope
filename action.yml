@@ -1,0 +1,71 @@
+name: "SCOPE Security Inspection"
+description: "Run SCOPE static security inspection on a Stellar / Soroban repository and preserve exit codes 0-4."
+
+inputs:
+  path:
+    description: "Directory or .zip archive to inspect"
+    required: false
+    default: "."
+  policy:
+    description: "Built-in policy (default, strict, ci) or TOML policy file path"
+    required: false
+    default: "ci"
+  format:
+    description: "Output format (human, json, sarif)"
+    required: false
+    default: "human"
+  output:
+    description: "Optional file path to write the rendered report atomically"
+    required: false
+    default: ""
+  fail-on-review:
+    description: "Exit with code 4 on REVIEW_REQUIRED"
+    required: false
+    default: "false"
+  enable-osv:
+    description: "Opt in to invoking local osv-scanner (uses network via osv.dev)"
+    required: false
+    default: "false"
+  scope-bin:
+    description: "Path to a pre-installed scope binary (if empty, uses `scope` on PATH)"
+    required: false
+    default: "scope"
+
+outputs:
+  exit-code:
+    description: "Exact exit code returned by SCOPE (0=CLEAR/WARNING, 1=error, 2=BLOCKED, 3=INCOMPLETE, 4=REVIEW_REQUIRED)"
+    value: ${{ steps.run-scope.outputs.exit_code }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Run SCOPE scan
+      id: run-scope
+      shell: bash
+      env:
+        SCOPE_BIN: ${{ inputs.scope-bin }}
+        SCOPE_PATH: ${{ inputs.path }}
+        SCOPE_POLICY: ${{ inputs.policy }}
+        SCOPE_FORMAT: ${{ inputs.format }}
+        SCOPE_OUTPUT: ${{ inputs.output }}
+        SCOPE_FAIL_ON_REVIEW: ${{ inputs.fail-on-review }}
+        SCOPE_ENABLE_OSV: ${{ inputs.enable-osv }}
+      run: |
+        args=("scan" "$SCOPE_PATH" "--policy" "$SCOPE_POLICY" "--format" "$SCOPE_FORMAT")
+        if [ -n "$SCOPE_OUTPUT" ]; then
+          args+=("--output" "$SCOPE_OUTPUT")
+        fi
+        if [ "$SCOPE_FAIL_ON_REVIEW" = "true" ]; then
+          args+=("--fail-on-review")
+        fi
+        if [ "$SCOPE_ENABLE_OSV" = "true" ]; then
+          args+=("--enable-osv")
+        fi
+
+        set +e
+        "$SCOPE_BIN" "${args[@]}"
+        code=$?
+        set -e
+
+        echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+        exit "$code"

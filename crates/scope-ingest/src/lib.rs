@@ -240,6 +240,15 @@ mod tests {
     use super::*;
 
     #[test]
+    fn normalizes_nested_path_separators() {
+        let joined = Path::new("contracts")
+            .join("vault")
+            .join("src")
+            .join("lib.rs");
+        assert_eq!(normalize_rel_path(&joined), "contracts/vault/src/lib.rs");
+    }
+
+    #[test]
     fn default_limits_match_prd() {
         let limits = IngestLimits::default();
         assert_eq!(limits.max_files, 20_000);
