@@ -21,6 +21,7 @@ use std::process::ExitCode;
 use anyhow::{Context, Result, bail};
 use clap::{Args, Parser, Subcommand, ValueEnum};
 use scope_adapters::osv::detect_osv_version;
+use scope_adapters::scout::detect_scout_version;
 use scope_core::check::CheckRunner;
 use scope_core::model::ScanReport;
 use scope_core::policy::{Policy, evaluate_verdict};
@@ -184,6 +185,9 @@ struct ScanArgs {
     /// Opt in to invoking local `osv-scanner` for dependency vulnerability lookup (uses network via osv.dev).
     #[arg(long)]
     enable_osv: bool,
+    /// Opt in to invoking local `cargo-scout-audit` (WARNING: compiles target Rust crate and runs build scripts).
+    #[arg(long)]
+    enable_scout: bool,
 }
 
 #[derive(Debug, Serialize)]
@@ -298,6 +302,10 @@ fn cmd_doctor() {
     match detect_osv_version("osv-scanner") {
         Some(ver) => println!("  adapter.osv:      available (osv-scanner {ver})"),
         None => println!("  adapter.osv:      unavailable (osv-scanner not found on PATH)"),
+    }
+    match detect_scout_version("cargo-scout-audit") {
+        Some(ver) => println!("  adapter.scout:    available ({ver})"),
+        None => println!("  adapter.scout:    unavailable (cargo-scout-audit not found on PATH)"),
     }
     println!("  max_files:        {}", limits.max_files);
     println!("  max_file_size:    {} bytes", limits.max_file_size);
@@ -481,6 +489,11 @@ fn cmd_scan(args: ScanArgs) -> Result<ExitCode> {
             "note: --enable-osv active; invoking local osv-scanner (queries osv.dev with dependency metadata only; no source code uploaded)"
         );
     }
+    if args.enable_scout {
+        eprintln!(
+            "warning: --enable-scout active; invoking local cargo-scout-audit (compiles target Rust code and executes build.rs / proc macros)"
+        );
+    }
 
     let params = ScanParams {
         policy_spec,
@@ -493,6 +506,7 @@ fn cmd_scan(args: ScanArgs) -> Result<ExitCode> {
         overrides,
         baseline_path,
         enable_osv: args.enable_osv,
+        enable_scout: args.enable_scout,
     };
 
     let outcome = run_scan(&args.path, &params)?;

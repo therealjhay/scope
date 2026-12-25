@@ -9,6 +9,7 @@ use std::time::Instant;
 
 use anyhow::{Context, Result};
 use scope_adapters::osv::{OsvOptions, run_osv_adapter};
+use scope_adapters::scout::{ScoutOptions, run_scout_adapter};
 use scope_core::baseline::{BaselineFile, apply_baseline};
 use scope_core::check::{CheckExecution, CheckRunner, FileEntry, ScanContext};
 use scope_core::ledger::{LedgerInput, SkippedInput, build_ledger};
@@ -46,6 +47,8 @@ pub struct ScanParams {
     pub baseline_path: Option<std::path::PathBuf>,
     /// Opt-in flag to invoke the local `osv-scanner` binary.
     pub enable_osv: bool,
+    /// Opt-in flag to invoke the local `cargo-scout-audit` binary (compiles target code).
+    pub enable_scout: bool,
 }
 
 /// Outcome of a scan: the structured report plus effective `fail_on_review` flag.
@@ -90,17 +93,15 @@ pub fn run_scan(target: &Path, params: &ScanParams) -> Result<ScanOutcome> {
     let mut runner_out = runner.run_all(&checks, &ctx);
 
     let ingest_exec = build_ingest_execution(inventory.limit_exceeded, ctx.files.len());
-    let osv_exec = run_optional_osv(
-        target,
-        inventory.kind == scope_core::model::InputKind::Dir,
-        params,
-        &mut runner_out.findings,
-    );
+    let is_dir = inventory.kind == scope_core::model::InputKind::Dir;
+    let osv_exec = run_optional_osv(target, is_dir, params, &mut runner_out.findings);
+    let scout_exec = run_optional_scout(target, is_dir, params, &mut runner_out.findings);
 
-    let mut all_executions = Vec::with_capacity(runner_out.executions.len() + 2);
+    let mut all_executions = Vec::with_capacity(runner_out.executions.len() + 3);
     all_executions.push(ingest_exec);
     all_executions.extend(runner_out.executions);
     all_executions.push(osv_exec);
+    all_executions.push(scout_exec);
 
     let needs_human: BTreeSet<String> = all_executions
         .iter()
@@ -191,6 +192,28 @@ fn run_optional_osv(
         findings.sort_by(|a, b| a.sort_key().cmp(&b.sort_key()));
     }
     osv_out.execution
+}
+
+fn run_optional_scout(
+    target: &Path,
+    is_dir: bool,
+    params: &ScanParams,
+    findings: &mut Vec<scope_core::model::Finding>,
+) -> CheckExecution {
+    let scout_out = run_scout_adapter(
+        target,
+        is_dir,
+        &ScoutOptions {
+            enabled: params.enable_scout,
+            deterministic: params.deterministic,
+            ..ScoutOptions::default()
+        },
+    );
+    if !scout_out.findings.is_empty() {
+        findings.extend(scout_out.findings);
+        findings.sort_by(|a, b| a.sort_key().cmp(&b.sort_key()));
+    }
+    scout_out.execution
 }
 
 fn apply_optional_baseline(
