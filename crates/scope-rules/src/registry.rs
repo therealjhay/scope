@@ -15,6 +15,7 @@ use crate::parse::SorobanParseCheck;
 use crate::sec001::SecretSeedCheck;
 use crate::stor001::MissingTtlExtensionCheck;
 use crate::sup001::MissingCargoLockCheck;
+use crate::tx_rules::{MixedNetworkIndicatorsCheck, NonTlsEndpointCheck};
 use crate::v05_rules::{
     NarrowingCastCheck, UnauthenticatedUpgradeCheck, UnboundedStorageGrowthCheck,
     UnpinnedDependencyCheck, UntrustedCrossContractCallCheck,
@@ -137,6 +138,22 @@ pub const IMPLEMENTED_RULES: &[RuleMeta] = &[
         phase: "phase-4",
         status: RuleStatus::Stable,
     },
+    RuleMeta {
+        id: "SCP-TX-001",
+        title: "Non-TLS Horizon or Soroban RPC endpoint literal (pattern-level)",
+        severity: Severity::Medium,
+        method: Method::Deterministic,
+        phase: "phase-5",
+        status: RuleStatus::Stable,
+    },
+    RuleMeta {
+        id: "SCP-TX-002",
+        title: "Mainnet and testnet indicators in one file (pattern-level)",
+        severity: Severity::Medium,
+        method: Method::Heuristic,
+        phase: "phase-5",
+        status: RuleStatus::Stable,
+    },
 ];
 
 /// Returns all implemented checks ready for [`scope_core::check::CheckRunner`].
@@ -155,5 +172,7 @@ pub fn all_checks() -> Vec<Arc<dyn Check>> {
         Arc::new(UnboundedStorageGrowthCheck),
         Arc::new(UnpinnedDependencyCheck),
         Arc::new(NarrowingCastCheck),
+        Arc::new(NonTlsEndpointCheck),
+        Arc::new(MixedNetworkIndicatorsCheck),
     ]
 }

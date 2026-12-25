@@ -13,6 +13,7 @@ use scope_rules::auth002::ReinitializableInitCheck;
 use scope_rules::parse::RustParseCache;
 use scope_rules::stor001::MissingTtlExtensionCheck;
 use scope_rules::sup001::MissingCargoLockCheck;
+use scope_rules::tx_rules::{MixedNetworkIndicatorsCheck, NonTlsEndpointCheck};
 use scope_rules::v05_rules::{
     NarrowingCastCheck, UnauthenticatedUpgradeCheck, UnboundedStorageGrowthCheck,
     UnpinnedDependencyCheck, UntrustedCrossContractCallCheck,
@@ -191,4 +192,17 @@ fn scp_v05_rules_fixtures() {
     assert_eq!(NarrowingCastCheck.run(&pos_arith2).findings.len(), 1);
     let neg_arith2 = fixture_ctx("fixtures/rules/SCP-ARITH-002/negative/u32_to_i128");
     assert_eq!(NarrowingCastCheck.run(&neg_arith2).findings.len(), 0);
+}
+
+#[test]
+fn scp_tx_rules_fixtures() {
+    let pos_tx1 = fixture_ctx("fixtures/rules/SCP-TX-001/positive/cleartext_horizon");
+    assert_eq!(NonTlsEndpointCheck.run(&pos_tx1).findings.len(), 1);
+    let neg_tx1 = fixture_ctx("fixtures/rules/SCP-TX-001/negative/tls_and_localhost");
+    assert_eq!(NonTlsEndpointCheck.run(&neg_tx1).findings.len(), 0);
+
+    let pos_tx2 = fixture_ctx("fixtures/rules/SCP-TX-002/positive/mixed_networks");
+    assert_eq!(MixedNetworkIndicatorsCheck.run(&pos_tx2).findings.len(), 1);
+    let neg_tx2 = fixture_ctx("fixtures/rules/SCP-TX-002/negative/testnet_only");
+    assert_eq!(MixedNetworkIndicatorsCheck.run(&neg_tx2).findings.len(), 0);
 }

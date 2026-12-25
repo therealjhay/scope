@@ -199,6 +199,35 @@ pub const RULE_EXPLANATIONS: &[RuleExplanation] = &[
             "https://doc.rust-lang.org/reference/expressions/operator-expr.html#numeric-cast",
         ],
     },
+    RuleExplanation {
+        id: "SCP-TX-001",
+        title: "Non-TLS Horizon or Soroban RPC endpoint literal (pattern-level)",
+        severity: Severity::Medium,
+        method: Method::Deterministic,
+        rationale: "Pattern-level check: sending Stellar transactions or account queries over plaintext `http://` exposes traffic to tampering and eavesdropping.",
+        detected: "Non-local `http://` URL literals containing Stellar Horizon or Soroban RPC host/path indicators in source or config files.",
+        not_detected: "Endpoints constructed dynamically at runtime or loaded from external secret managers.",
+        false_positive_risks: "Internal private-network endpoints behind a TLS-terminating proxy; loopback addresses (`localhost`, `127.0.0.1`, `[::1]`, `0.0.0.0`) are excluded.",
+        example: "HORIZON_URL=http://horizon.stellar.org",
+        fix: "Switch the endpoint URL to `https://`.",
+        references: &[
+            "https://developers.stellar.org/docs/data/apis/horizon",
+            "https://developers.stellar.org/docs/data/apis/rpc",
+        ],
+    },
+    RuleExplanation {
+        id: "SCP-TX-002",
+        title: "Mainnet and testnet indicators in one file (pattern-level)",
+        severity: Severity::Medium,
+        method: Method::Heuristic,
+        rationale: "Pattern-level check: mixing Stellar mainnet and testnet/futurenet endpoints or network passphrases in the same file risks signing or submitting transactions to the wrong network.",
+        detected: "Source or config files containing both a mainnet indicator (`Public Global Stellar Network ; September 2015`, `horizon.stellar.org`, `mainnet.sorobanrpc.com`) and a testnet/futurenet indicator.",
+        not_detected: "Cross-file configuration mismatches or runtime environment variable overrides.",
+        false_positive_risks: "Multi-network switcher modules that intentionally define both network presets in one table; suppress with `.scope-baseline.toml` if intentional.",
+        example: "const URL = 'https://horizon.stellar.org';\nconst PASSPHRASE = 'Test SDF Network ; September 2015';",
+        fix: "Split mainnet and testnet configuration into separate environment files and validate the active network explicitly.",
+        references: &["https://developers.stellar.org/docs/learn/fundamentals/networks"],
+    },
 ];
 
 /// Looks up a rule explanation by ID (case-insensitive).
