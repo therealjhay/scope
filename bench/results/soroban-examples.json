@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
   "scope_version": "0.1.0",
-  "rules_version": "2026.12.1",
+  "rules_version": "2026.12.3",
   "scan_id": "00000000-0000-0000-0000-000000000000",
   "started_at": "1970-01-01T00:00:00Z",
   "completed_at": "1970-01-01T00:00:00Z",
@@ -105,6 +105,16 @@
         "duration_ms": 0
       },
       {
+        "id": "SCP-ARITH-002",
+        "name": "Narrowing integer cast",
+        "method": "heuristic",
+        "required": false,
+        "status": "completed",
+        "files_examined": 81,
+        "findings_count": 0,
+        "duration_ms": 0
+      },
+      {
         "id": "SCP-AUTH-001",
         "name": "State-changing contract function without require_auth",
         "method": "heuristic",
@@ -124,6 +134,16 @@
         "reason": "skipped 50 test file(s)",
         "files_examined": 81,
         "findings_count": 1,
+        "duration_ms": 0
+      },
+      {
+        "id": "SCP-AUTH-003",
+        "name": "Contract upgrade call without require_auth",
+        "method": "heuristic",
+        "required": false,
+        "status": "completed",
+        "files_examined": 81,
+        "findings_count": 0,
         "duration_ms": 0
       },
       {
@@ -148,6 +168,16 @@
         "duration_ms": 0
       },
       {
+        "id": "SCP-STOR-002",
+        "name": "Unbounded growth of a stored collection",
+        "method": "heuristic",
+        "required": false,
+        "status": "completed",
+        "files_examined": 81,
+        "findings_count": 1,
+        "duration_ms": 0
+      },
+      {
         "id": "SCP-SUP-001",
         "name": "Soroban contract workspace without Cargo.lock",
         "method": "deterministic",
@@ -158,12 +188,74 @@
         "duration_ms": 0
       },
       {
+        "id": "SCP-SUP-002",
+        "name": "Wildcard version or unpinned git dependency",
+        "method": "deterministic",
+        "required": false,
+        "status": "completed",
+        "files_examined": 56,
+        "findings_count": 0,
+        "duration_ms": 0
+      },
+      {
+        "id": "SCP-TX-001",
+        "name": "Non-TLS Horizon or Soroban RPC endpoint literal (pattern-level)",
+        "method": "deterministic",
+        "required": false,
+        "status": "completed",
+        "files_examined": 283,
+        "findings_count": 0,
+        "duration_ms": 0
+      },
+      {
+        "id": "SCP-TX-002",
+        "name": "Mainnet and testnet indicators in one file (pattern-level)",
+        "method": "heuristic",
+        "required": false,
+        "status": "completed",
+        "files_examined": 283,
+        "findings_count": 0,
+        "duration_ms": 0
+      },
+      {
+        "id": "SCP-XCALL-001",
+        "name": "Cross-contract call to a caller-supplied address",
+        "method": "heuristic",
+        "required": false,
+        "status": "completed",
+        "files_examined": 81,
+        "findings_count": 6,
+        "duration_ms": 0
+      },
+      {
         "id": "soroban.parse",
         "name": "Soroban Rust syntax parse",
         "method": "deterministic",
         "required": true,
         "status": "completed",
         "files_examined": 131,
+        "findings_count": 0,
+        "duration_ms": 0
+      },
+      {
+        "id": "adapter.osv",
+        "name": "Optional OSV-Scanner vulnerability lookup",
+        "method": "scanner",
+        "required": false,
+        "status": "disabled",
+        "reason": "optional OSV-Scanner adapter disabled by default (pass --enable-osv)",
+        "files_examined": 0,
+        "findings_count": 0,
+        "duration_ms": 0
+      },
+      {
+        "id": "adapter.scout",
+        "name": "Optional Scout (cargo-scout-audit) detector suite",
+        "method": "scanner",
+        "required": false,
+        "status": "disabled",
+        "reason": "optional Scout adapter disabled by default (pass --enable-scout to opt in)",
+        "files_examined": 0,
         "findings_count": 0,
         "duration_ms": 0
       }
@@ -307,6 +399,26 @@
       "status": "active"
     },
     {
+      "id": "47e876a18837ee68",
+      "rule_id": "SCP-XCALL-001",
+      "title": "Cross-contract call to a caller-supplied address",
+      "description": "Contract function `add_with` passes caller-supplied Address `contract` into a generated contract client without a storage check or comparison.",
+      "remediation": "Validate target contract addresses against an allowlist or stored trusted address before invoking external contracts.",
+      "category": "auth",
+      "severity": "medium",
+      "confidence": "medium",
+      "method": "heuristic",
+      "file": "cross_contract/contract_b/src/lib.rs",
+      "line_start": 17,
+      "col_start": 52,
+      "line_end": 17,
+      "evidence": "pub fn add_with(env: Env, contract: Address, x: u32, y: u32) -> u32 {",
+      "references": [
+        "https://developers.stellar.org/docs/learn/fundamentals/contract-development/authorization"
+      ],
+      "status": "active"
+    },
+    {
       "id": "bd86d2b061c7cc71",
       "rule_id": "SCP-AUTH-001",
       "title": "State-changing contract function without require_auth",
@@ -343,6 +455,46 @@
       "evidence": "instance() storage write without extend_ttl in crate",
       "references": [
         "https://developers.stellar.org/docs/learn/fundamentals/contract-development/storage/state-archival"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "7294d2363139af33",
+      "rule_id": "SCP-XCALL-001",
+      "title": "Cross-contract call to a caller-supplied address",
+      "description": "Contract function `call_b` passes caller-supplied Address `contract_b_address` into a generated contract client without a storage check or comparison.",
+      "remediation": "Validate target contract addresses against an allowlist or stored trusted address before invoking external contracts.",
+      "category": "auth",
+      "severity": "medium",
+      "confidence": "medium",
+      "method": "heuristic",
+      "file": "deep_contract_auth/src/lib.rs",
+      "line_start": 47,
+      "col_start": 53,
+      "line_end": 47,
+      "evidence": "pub fn call_b(env: Env, contract_b_address: Address, contract_c_address: Address) {",
+      "references": [
+        "https://developers.stellar.org/docs/learn/fundamentals/contract-development/authorization"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "59c06f4622de1943",
+      "rule_id": "SCP-XCALL-001",
+      "title": "Cross-contract call to a caller-supplied address",
+      "description": "Contract function `authorized_fn_b` passes caller-supplied Address `contract_c_address` into a generated contract client without a storage check or comparison.",
+      "remediation": "Validate target contract addresses against an allowlist or stored trusted address before invoking external contracts.",
+      "category": "auth",
+      "severity": "medium",
+      "confidence": "medium",
+      "method": "heuristic",
+      "file": "deep_contract_auth/src/lib.rs",
+      "line_start": 65,
+      "col_start": 53,
+      "line_end": 65,
+      "evidence": "pub fn authorized_fn_b(env: Env, authorizer: Address, contract_c_address: Address) {",
+      "references": [
+        "https://developers.stellar.org/docs/learn/fundamentals/contract-development/authorization"
       ],
       "status": "active"
     },
@@ -627,6 +779,26 @@
       "status": "active"
     },
     {
+      "id": "31a0a3b85298c79d",
+      "rule_id": "SCP-XCALL-001",
+      "title": "Cross-contract call to a caller-supplied address",
+      "description": "Contract function `__constructor` passes caller-supplied Address `token` into a generated contract client without a storage check or comparison.",
+      "remediation": "Validate target contract addresses against an allowlist or stored trusted address before invoking external contracts.",
+      "category": "auth",
+      "severity": "medium",
+      "confidence": "medium",
+      "method": "heuristic",
+      "file": "merkle_distribution/src/lib.rs",
+      "line_start": 64,
+      "col_start": 39,
+      "line_end": 64,
+      "evidence": "pub fn __constructor(",
+      "references": [
+        "https://developers.stellar.org/docs/learn/fundamentals/contract-development/authorization"
+      ],
+      "status": "active"
+    },
+    {
       "id": "7a1ed2c7505910c2",
       "rule_id": "SCP-AUTH-001",
       "title": "State-changing contract function without require_auth",
@@ -807,6 +979,26 @@
       "status": "active"
     },
     {
+      "id": "d16da4ea8816271c",
+      "rule_id": "SCP-STOR-002",
+      "title": "Unbounded growth of a stored collection",
+      "description": "Contract function `withdraw` reads storage, grows a collection, and writes it back without checking `.len()`, risking ledger entry size exhaustion.",
+      "remediation": "Enforce an explicit maximum length check (`.len()`) or store per-key entries instead of an unbounded collection.",
+      "category": "storage",
+      "severity": "medium",
+      "confidence": "medium",
+      "method": "heuristic",
+      "file": "privacy-pools/contract/src/lib.rs",
+      "line_start": 311,
+      "col_start": 34,
+      "line_end": 311,
+      "evidence": "pub fn withdraw(",
+      "references": [
+        "https://developers.stellar.org/docs/learn/fundamentals/fees-resource-limits-metering"
+      ],
+      "status": "active"
+    },
+    {
       "id": "bd03626286ee4fdd",
       "rule_id": "SCP-STOR-001",
       "title": "Persistent or instance storage written but TTL never extended",
@@ -823,6 +1015,26 @@
       "evidence": "instance() storage write without extend_ttl in crate",
       "references": [
         "https://developers.stellar.org/docs/learn/fundamentals/contract-development/storage/state-archival"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "bfb690f864d7b38d",
+      "rule_id": "SCP-XCALL-001",
+      "title": "Cross-contract call to a caller-supplied address",
+      "description": "Contract function `withdraw` passes caller-supplied Address `token` into a generated contract client without a storage check or comparison.",
+      "remediation": "Validate target contract addresses against an allowlist or stored trusted address before invoking external contracts.",
+      "category": "auth",
+      "severity": "medium",
+      "confidence": "medium",
+      "method": "heuristic",
+      "file": "single_offer/src/lib.rs",
+      "line_start": 132,
+      "col_start": 32,
+      "line_end": 132,
+      "evidence": "pub fn withdraw(e: Env, token: Address, amount: i128) {",
+      "references": [
+        "https://developers.stellar.org/docs/learn/fundamentals/contract-development/authorization"
       ],
       "status": "active"
     },
@@ -945,6 +1157,26 @@
         "https://developers.stellar.org/docs/learn/fundamentals/contract-development/storage/state-archival"
       ],
       "status": "active"
+    },
+    {
+      "id": "94660f627adb46a0",
+      "rule_id": "SCP-XCALL-001",
+      "title": "Cross-contract call to a caller-supplied address",
+      "description": "Contract function `add_with` passes caller-supplied Address `contract` into a generated contract client without a storage check or comparison.",
+      "remediation": "Validate target contract addresses against an allowlist or stored trusted address before invoking external contracts.",
+      "category": "auth",
+      "severity": "medium",
+      "confidence": "medium",
+      "method": "heuristic",
+      "file": "workspace/contract_b/src/lib.rs",
+      "line_start": 12,
+      "col_start": 49,
+      "line_end": 12,
+      "evidence": "pub fn add_with(env: Env, contract: Address, x: u32, y: u32) -> u32 {",
+      "references": [
+        "https://developers.stellar.org/docs/learn/fundamentals/contract-development/authorization"
+      ],
+      "status": "active"
     }
   ],
   "suppressed": [],
@@ -953,8 +1185,10 @@
     "value": "REVIEW_REQUIRED",
     "reasons": [
       "SCP-STOR-001 (medium, heuristic)",
+      "SCP-XCALL-001 (medium, heuristic)",
       "SCP-AUTH-001 (high, heuristic)",
       "SCP-ARITH-001 (medium, deterministic)",
+      "SCP-STOR-002 (medium, heuristic)",
       "SCP-AUTH-002 (high, heuristic)"
     ]
   },

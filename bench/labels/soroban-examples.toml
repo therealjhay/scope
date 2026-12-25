@@ -247,3 +247,52 @@ rule_id = "SCP-STOR-001"
 file = "upgradeable_contract/old_contract/src/lib.rs"
 label = "true_positive"
 note = "Writes instance storage with no extend_ttl in crate"
+
+[[finding]]
+fingerprint = "d16da4ea8816271c"
+rule_id = "SCP-STOR-002"
+file = "privacy-pools/contract/src/lib.rs"
+label = "true_positive"
+note = "Appends every withdrawal nullifier into an unbounded instance-storage Vec without per-key storage or length bound"
+
+[[finding]]
+fingerprint = "47e876a18837ee68"
+rule_id = "SCP-XCALL-001"
+file = "cross_contract/contract_b/src/lib.rs"
+label = "true_positive"
+note = "Invokes caller-supplied contract Address without allowlist or storage check"
+
+[[finding]]
+fingerprint = "7294d2363139af33"
+rule_id = "SCP-XCALL-001"
+file = "deep_contract_auth/src/lib.rs"
+label = "true_positive"
+note = "Invokes caller-supplied contract_b_address without validation"
+
+[[finding]]
+fingerprint = "59c06f4622de1943"
+rule_id = "SCP-XCALL-001"
+file = "deep_contract_auth/src/lib.rs"
+label = "true_positive"
+note = "Invokes caller-supplied contract_c_address without validation"
+
+[[finding]]
+fingerprint = "31a0a3b85298c79d"
+rule_id = "SCP-XCALL-001"
+file = "merkle_distribution/src/lib.rs"
+label = "false_positive"
+note = "Passes token Address inside deployment-time __constructor"
+
+[[finding]]
+fingerprint = "bfb690f864d7b38d"
+rule_id = "SCP-XCALL-001"
+file = "single_offer/src/lib.rs"
+label = "false_positive"
+note = "Intentional seller-authorized recovery withdraw() allowing seller to sweep any mistakenly sent token"
+
+[[finding]]
+fingerprint = "94660f627adb46a0"
+rule_id = "SCP-XCALL-001"
+file = "workspace/contract_b/src/lib.rs"
+label = "true_positive"
+note = "Invokes caller-supplied contract Address without allowlist or storage check"
