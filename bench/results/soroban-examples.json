@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
   "scope_version": "0.1.0",
-  "rules_version": "2026.12.3",
+  "rules_version": "2026.12.4",
   "scan_id": "00000000-0000-0000-0000-000000000000",
   "started_at": "1970-01-01T00:00:00Z",
   "completed_at": "1970-01-01T00:00:00Z",
@@ -224,7 +224,7 @@
         "required": false,
         "status": "completed",
         "files_examined": 81,
-        "findings_count": 6,
+        "findings_count": 5,
         "duration_ms": 0
       },
       {
@@ -775,26 +775,6 @@
       "evidence": "instance() storage write without extend_ttl in crate",
       "references": [
         "https://developers.stellar.org/docs/learn/fundamentals/contract-development/storage/state-archival"
-      ],
-      "status": "active"
-    },
-    {
-      "id": "31a0a3b85298c79d",
-      "rule_id": "SCP-XCALL-001",
-      "title": "Cross-contract call to a caller-supplied address",
-      "description": "Contract function `__constructor` passes caller-supplied Address `token` into a generated contract client without a storage check or comparison.",
-      "remediation": "Validate target contract addresses against an allowlist or stored trusted address before invoking external contracts.",
-      "category": "auth",
-      "severity": "medium",
-      "confidence": "medium",
-      "method": "heuristic",
-      "file": "merkle_distribution/src/lib.rs",
-      "line_start": 64,
-      "col_start": 39,
-      "line_end": 64,
-      "evidence": "pub fn __constructor(",
-      "references": [
-        "https://developers.stellar.org/docs/learn/fundamentals/contract-development/authorization"
       ],
       "status": "active"
     },

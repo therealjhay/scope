@@ -112,7 +112,7 @@ pub const IMPLEMENTED_RULES: &[RuleMeta] = &[
         severity: Severity::Medium,
         method: Method::Heuristic,
         phase: "phase-4",
-        status: RuleStatus::Experimental,
+        status: RuleStatus::Stable,
     },
     RuleMeta {
         id: "SCP-STOR-002",

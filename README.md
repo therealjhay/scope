@@ -77,4 +77,6 @@ SCOPE is a single-binary, local-first Rust CLI tool that inspects Stellar and So
 
 ## License
 
-Apache License 2.0 ([LICENSE](LICENSE)) — pending final owner confirmation before first public push (Decision D-8).
+Apache License 2.0 ([LICENSE](LICENSE)).
+
+A Homebrew formula template is available in [packaging/homebrew/scope.rb](packaging/homebrew/scope.rb) for tap publishing alongside tagged GitHub Releases.

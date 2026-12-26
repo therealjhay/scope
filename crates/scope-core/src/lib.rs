@@ -17,7 +17,7 @@ pub const SCOPE_VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const SCHEMA_VERSION: &str = "1";
 
 /// Rules catalog version (`YYYY.MM.N`), bumped whenever rule logic changes.
-pub const RULES_VERSION: &str = "2026.12.3";
+pub const RULES_VERSION: &str = "2026.12.4";
 
 #[cfg(test)]
 mod tests {

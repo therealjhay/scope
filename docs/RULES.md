@@ -4,7 +4,7 @@ This reference lists all 13 implemented `v1.0` rules (matching `scope rules list
 
 ---
 
-## Implemented Built-in Rules (`rules 2026.12.3`)
+## Implemented Built-in Rules (`rules 2026.12.4`)
 
 | ID | Title | Severity | Method | Status |
 | :--- | :--- | :--- | :--- | :--- |
@@ -15,7 +15,7 @@ This reference lists all 13 implemented `v1.0` rules (matching `scope rules list
 | `SCP-AUTH-002` | Re-initializable initializer | `high` | `heuristic` | Stable |
 | `SCP-STOR-001` | Persistent or instance storage written but TTL never extended | `medium` | `heuristic` | Stable |
 | `SCP-AUTH-003` | Contract upgrade call without `require_auth` | `high` | `heuristic` | Stable |
-| `SCP-XCALL-001` | Cross-contract call to a caller-supplied address | `medium` | `heuristic` | Experimental *(precision `0.67` on corpus; see `docs/BENCHMARK.md`)* |
+| `SCP-XCALL-001` | Cross-contract call to a caller-supplied address | `medium` | `heuristic` | Stable *(precision `0.80` on corpus; see `docs/BENCHMARK.md`)* |
 | `SCP-STOR-002` | Unbounded growth of a stored collection | `medium` | `heuristic` | Stable |
 | `SCP-SUP-002` | Wildcard version or unpinned git dependency | `low` | `deterministic` | Stable |
 | `SCP-ARITH-002` | Narrowing integer cast | `low` | `heuristic` | Stable |

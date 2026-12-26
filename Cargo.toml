@@ -15,7 +15,10 @@ version = "0.1.0"
 edition = "2024"
 license = "Apache-2.0"
 repository = "https://github.com/therealjhay/scope"
+homepage = "https://github.com/therealjhay/scope"
 authors = ["therealjhay"]
+keywords = ["stellar", "soroban", "security", "static-analysis", "cli"]
+categories = ["command-line-utilities", "development-tools"]
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

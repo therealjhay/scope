@@ -148,7 +148,7 @@ impl Check for UntrustedCrossContractCallCheck {
             examined.push(file.id);
 
             for cf in &parsed.contract_fns {
-                if cf.has_comparison || cf.has_storage_read {
+                if cf.name == "__constructor" || cf.has_comparison || cf.has_storage_read {
                     continue;
                 }
                 for (arg_ident, line, col) in &cf.client_ctor_args {
@@ -517,6 +517,15 @@ mod tests {
         assert_eq!(
             UntrustedCrossContractCallCheck
                 .run(&ctx_for(SOROBAN_TOML, safe))
+                .findings
+                .len(),
+            0
+        );
+
+        let ctor = "#[contractimpl]\nimpl C { pub fn __constructor(env: Env, token: Address) { let c = TokenClient::new(&env, &token); c.ping(); } }";
+        assert_eq!(
+            UntrustedCrossContractCallCheck
+                .run(&ctx_for(SOROBAN_TOML, ctor))
                 .findings
                 .len(),
             0

@@ -37,3 +37,4 @@ Run this maintenance cycle whenever:
 | Date | Trigger | `soroban-sdk` Observed | `RULES_VERSION` | Outcome |
 | :--- | :--- | :--- | :--- | :--- |
 | `2026-12-25` | Initial `v1.0` dry-run (`P5-05`) | `28`, `28.0.0`, `30.0.0` (`soroban-examples @ 2c482d3`) | `2026.12.3` | 51 contracts, 131/131 `.rs` parsed (0 parse errors), 42 findings labeled, `SCP-XCALL-001` set to `experimental` (`0.67` precision). |
+| `2026-12-26` | `SCP-XCALL-001` `__constructor` FP fix | `28`, `28.0.0`, `30.0.0` (`soroban-examples @ 2c482d3`) | `2026.12.4` | 51 contracts, 41 findings labeled; `SCP-XCALL-001` graduated to `stable` (`4/5 = 0.80` precision >= `0.70` gate). |

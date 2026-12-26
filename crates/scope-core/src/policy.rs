@@ -16,11 +16,11 @@ use crate::model::{
 };
 
 /// Embedded default built-in policy TOML.
-pub const DEFAULT_POLICY_TOML: &str = include_str!("../../../policies/default.toml");
+pub const DEFAULT_POLICY_TOML: &str = include_str!("../policies/default.toml");
 /// Embedded strict built-in policy TOML.
-pub const STRICT_POLICY_TOML: &str = include_str!("../../../policies/strict.toml");
+pub const STRICT_POLICY_TOML: &str = include_str!("../policies/strict.toml");
 /// Embedded CI built-in policy TOML.
-pub const CI_POLICY_TOML: &str = include_str!("../../../policies/ci.toml");
+pub const CI_POLICY_TOML: &str = include_str!("../policies/ci.toml");
 
 /// Known check IDs recognized by policy validation (PRD section 6.3 & 8.1).
 pub const KNOWN_CHECK_IDS: &[&str] = &[

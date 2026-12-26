@@ -277,13 +277,6 @@ label = "true_positive"
 note = "Invokes caller-supplied contract_c_address without validation"
 
 [[finding]]
-fingerprint = "31a0a3b85298c79d"
-rule_id = "SCP-XCALL-001"
-file = "merkle_distribution/src/lib.rs"
-label = "false_positive"
-note = "Passes token Address inside deployment-time __constructor"
-
-[[finding]]
 fingerprint = "bfb690f864d7b38d"
 rule_id = "SCP-XCALL-001"
 file = "single_offer/src/lib.rs"

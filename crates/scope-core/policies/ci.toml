@@ -1,0 +1,28 @@
+id = "ci"
+version = "1"
+
+[required]
+checks = [
+    "ingest.inventory",
+    "soroban.parse",
+    "SCP-SEC-001",
+    "SCP-SUP-001",
+    "SCP-ARITH-001",
+    "SCP-AUTH-001",
+    "SCP-AUTH-002",
+    "SCP-STOR-001",
+]
+min_coverage_pct = 0.0
+
+[verdict]
+block_on = [
+    { severity = ["critical"] },
+    { severity = ["high"], method = ["deterministic"] },
+]
+review_on = [
+    { severity = ["high"], method = ["heuristic"] },
+]
+warn_on = [
+    { severity = ["medium", "low"] },
+]
+fail_on_review = true

@@ -14,8 +14,8 @@ This document records the baseline decisions from PRD v1.1 (section 2), owner-re
 | **D-4** | Verdict names | `CLEAR`, `WARNING`, `REVIEW_REQUIRED`, `BLOCKED`, `INCOMPLETE` (`PASS` is never used) | Active | `PASS` implies safety; `CLEAR` states only that required checks ran without crossing policy thresholds. |
 | **D-5** | Verdict precedence | `BLOCKED` > `INCOMPLETE` > `REVIEW_REQUIRED` > `WARNING` > `CLEAR` | Active | Known blocking findings are always reported even when a scan is incomplete. |
 | **D-6** | Exit codes | `0` (CLEAR/WARNING/REVIEW_REQUIRED when `fail_on_review=false`), `1` (error/usage/clap parse error), `2` (BLOCKED), `3` (INCOMPLETE), `4` (REVIEW_REQUIRED with `fail_on_review=true`) | Active | Stable CI contract avoiding `clap`'s default exit code `2` collision with `BLOCKED`. |
-| **D-7** | Platforms | Linux `x86_64` and macOS `arm64` first-class in CI; Windows best-effort from Phase 4 | Active | Only advertise platforms tested in CI. |
-| **D-8** | License | Apache-2.0 (`LICENSE` present in repo) | **Pending owner confirmation before first public push** (Owner Task O-2) | Patent grant; compatible with `stellar/soroban-examples` (`Apache-2.0`). |
+| **D-7** | Platforms | Linux `x86_64`, macOS `arm64`, and Windows `x86_64` verified green in CI | Active | Only advertise platforms tested in CI (confirmed green in CI run `51605928099` and `51766044335`). |
+| **D-8** | License | Apache-2.0 (`LICENSE` present in repo) | Active | Explicit patent grant; matches `stellar/soroban-examples`, `soroban-sdk`, and `stellar-xdr` (`Apache-2.0`). |
 | **D-9** | Telemetry | None (opt-in manual summary export in P4-08) | Active | Enforces local-first promise. |
 | **D-10** | Persistence | None in v1.0 (reports are files) | Active | Minimizes attack surface and code complexity. |
 | **D-11** | Network | None in v0.1–v0.3 (enforced via `deny.toml` crate ban); explicit opt-in adapters in Phase 4 | Active | Principle 3 (local-first). |
