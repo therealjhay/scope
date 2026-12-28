@@ -18,10 +18,11 @@ This document records the baseline decisions from PRD v1.1 (section 2), owner-re
 | **D-8** | License | Apache-2.0 (`LICENSE` present in repo) | Active | Explicit patent grant; matches `stellar/soroban-examples`, `soroban-sdk`, and `stellar-xdr` (`Apache-2.0`). |
 | **D-9** | Telemetry | None (opt-in manual summary export in P4-08) | Active | Enforces local-first promise. |
 | **D-10** | Persistence | None in v1.0 (reports are files) | Active | Minimizes attack surface and code complexity. |
-| **D-11** | Network | None in v0.1–v0.3 (enforced via `deny.toml` crate ban); explicit opt-in adapters in Phase 4 | Active | Principle 3 (local-first). |
+| **D-11** | Network | Strictly offline for `scope scan` (enforced via `deny.toml` HTTP/socket crate ban). Network access is allowed **only** for explicit opt-in commands: `scope attest`, `scope verify-onchain` (shelling out to the user's `stellar` CLI), and `--enable-osv`. | Active | Preserves Principle 3 (local-first `scan`) while enabling verifiable on-chain attestation without adding HTTP crates or handling private keys in SCOPE. |
 | **D-12** | AI | None in core | Active | Strict determinism and evidence-only verdicts. |
 | **D-13** | Sustainability model | **OWNER DECISION REQUIRED** before any grant application (options: grant-funded OSS, open core, paid support/rule updates) | **Pending owner decision** (Owner Task O-3) | Ongoing rule maintenance across Soroban SDK releases has recurring cost. |
-| **D-14** | Schedule inputs | **OWNER TO FILL** (T0 start date, hackathon deadline, days available, team size, hackathon track/criteria) | **Pending owner input** (Owner Task O-1) | Controls whether full 14-day schedule or a compression plan (PRD 14.2) applies. |
+| **D-14** | Schedule inputs | **Stellar Hacks: Full Orbit (DoraHacks):** Submissions open `2026-12-14`, deadline `2026-12-29`, wide-open theme, `$10,000` prize pool. All repository commits (`2026-12-20` onward) fall inside the submission period. | Active | Confirmed by owner on `2026-12-28`; recorded in `docs/HACKATHON_AUDIT.md`. |
+| **D-15** | On-chain attestation boundary | `scope attest` and `scope verify-onchain` shell out to the user's installed `stellar` CLI and its identity store; SCOPE never reads, stores, or accepts raw private keys or secret seeds (`S...`). Network usage is recorded in the report's `network_context` field. | Active | Enforces zero key handling in SCOPE while enabling keyless read-only judge verification (`--send=no`) and keeping `scope scan` 100% offline. |
 
 ---
 

@@ -252,7 +252,20 @@ fn p4_sarif_verify_and_opt_in_summary_export() {
     assert!(tmp.is_some());
     let Some(tmp) = tmp else { return };
 
-    let vault = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../demo/vulnerable-vault");
+    let vault = tmp.path().join("vulnerable-vault");
+    let src_vault = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../demo/vulnerable-vault");
+    assert!(fs::create_dir_all(vault.join("src")).is_ok());
+    assert!(fs::create_dir_all(vault.join("config")).is_ok());
+    assert!(fs::copy(src_vault.join("Cargo.toml"), vault.join("Cargo.toml")).is_ok());
+    assert!(fs::copy(src_vault.join("src/lib.rs"), vault.join("src/lib.rs")).is_ok());
+    let seed = synthetic_secret_seed(&[0u8; 32]);
+    assert!(
+        fs::write(
+            vault.join("config/dev.env"),
+            format!("STELLAR_NETWORK=testnet\nSTELLAR_SIGNER_SEED={seed}\n")
+        )
+        .is_ok()
+    );
     let report_json = tmp.path().join("report.json");
     let summary_json = tmp.path().join("summary.json");
 
@@ -346,4 +359,56 @@ fn inspect_xdr_reads_stdin_and_rejects_empty_with_exit_1() {
         .assert()
         .code(1)
         .stderr(predicate::str::contains("empty"));
+}
+
+#[test]
+fn onchain_commands_reject_invalid_wasm_hash_and_raw_secret_seed() {
+    let Ok(dir) = tempfile::tempdir() else {
+        return;
+    };
+    let report = dir.path().join("report.json");
+    assert!(fs::write(&report, "{}").is_ok());
+
+    scope_cmd()
+        .args([
+            "attest",
+            report.to_string_lossy().as_ref(),
+            "--wasm-hash",
+            "not-a-hex-hash",
+            "--network",
+            "testnet",
+            "--source",
+            "alice",
+        ])
+        .assert()
+        .code(1)
+        .stderr(predicate::str::contains("64-character hex SHA-256"));
+
+    let raw_seed = synthetic_secret_seed(&[0x42; 32]);
+    let valid_hash = "a".repeat(64);
+    scope_cmd()
+        .args([
+            "attest",
+            report.to_string_lossy().as_ref(),
+            "--wasm-hash",
+            &valid_hash,
+            "--network",
+            "testnet",
+            "--source",
+            &raw_seed,
+        ])
+        .assert()
+        .code(1)
+        .stderr(predicate::str::contains("SCOPE never handles private keys"));
+
+    scope_cmd()
+        .args([
+            "verify-onchain",
+            report.to_string_lossy().as_ref(),
+            "--wasm-hash",
+            "bad",
+        ])
+        .assert()
+        .code(1)
+        .stderr(predicate::str::contains("64-character hex SHA-256"));
 }

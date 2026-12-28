@@ -1,0 +1,15 @@
+{
+  "network": "testnet",
+  "network_passphrase": "Test SDF Network ; September 2015",
+  "contract_name": "scope-registry",
+  "contract_id": "CDO74UXZPS2UZ4WQUMZZPX5VB6YPJMYD7232JLUQB42H235RUNMNMHLA",
+  "wasm_hash": "97da51ff34b6d314c5447aaced8f7e3848aeb85c150dfb53989504442a47fe6d",
+  "wasm_size_bytes": 3696,
+  "deploy_tx_hash": "d337e543fbbabb272328f9d9cc27aa41de330fece6b91c491a1f890259f5743e",
+  "deployer_public_key": "GAN4B6BLJP3W4NYJALTEKUGJVO3YUGHGIPOYTWFPXY7FDUZB6BYZDTCW",
+  "deployed_at_utc": "2026-12-28T20:31:48Z",
+  "explorer_links": {
+    "contract": "https://stellar.expert/explorer/testnet/contract/CDO74UXZPS2UZ4WQUMZZPX5VB6YPJMYD7232JLUQB42H235RUNMNMHLA",
+    "deploy_tx": "https://stellar.expert/explorer/testnet/tx/d337e543fbbabb272328f9d9cc27aa41de330fece6b91c491a1f890259f5743e"
+  }
+}

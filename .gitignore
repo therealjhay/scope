@@ -11,6 +11,7 @@
 /fuzz/target/
 
 # Environment and secrets (never commit secrets)
+/demo/generated/
 .env
 .env.*
 *.pem

@@ -1,0 +1,253 @@
+{
+  "schema_version": "1",
+  "scope_version": "0.1.0",
+  "rules_version": "2026.12.4",
+  "scan_id": "00000000-0000-0000-0000-000000000000",
+  "started_at": "1970-01-01T00:00:00Z",
+  "completed_at": "1970-01-01T00:00:00Z",
+  "duration_ms": 0,
+  "input": {
+    "kind": "dir",
+    "label": "scope-registry",
+    "tree_hash": "381100ec79f0e09294ba59b37cf4db5bc8d5d55830f69bc0409d1e837fea4cd3"
+  },
+  "policy": {
+    "id": "default",
+    "version": "1",
+    "sha256": "c285e7022cde0f61ba2dc73579cc84c3f32a32c08042ee610a0e2c663bc84e0f"
+  },
+  "environment": {
+    "os": "macos",
+    "arch": "aarch64"
+  },
+  "network_context": "stellar-cli:testnet:CDO74UXZPS2UZ4WQUMZZPX5VB6YPJMYD7232JLUQB42H235RUNMNMHLA",
+  "ecosystem": {
+    "detected": true,
+    "soroban_sdk_versions": [
+      "30.1.0"
+    ],
+    "contract_crates": [
+      "."
+    ]
+  },
+  "ledger": {
+    "checks": [
+      {
+        "id": "ingest.inventory",
+        "name": "Safe file and archive ingestion",
+        "method": "deterministic",
+        "required": true,
+        "status": "completed",
+        "files_examined": 9,
+        "findings_count": 0,
+        "duration_ms": 0
+      },
+      {
+        "id": "SCP-ARITH-001",
+        "name": "Release profile without overflow-checks",
+        "method": "deterministic",
+        "required": true,
+        "status": "completed",
+        "files_examined": 1,
+        "findings_count": 0,
+        "duration_ms": 0
+      },
+      {
+        "id": "SCP-ARITH-002",
+        "name": "Narrowing integer cast",
+        "method": "heuristic",
+        "required": false,
+        "status": "completed",
+        "files_examined": 1,
+        "findings_count": 0,
+        "duration_ms": 0
+      },
+      {
+        "id": "SCP-AUTH-001",
+        "name": "State-changing contract function without require_auth",
+        "method": "heuristic",
+        "required": true,
+        "status": "completed",
+        "reason": "skipped 1 test file(s)",
+        "files_examined": 1,
+        "findings_count": 0,
+        "duration_ms": 0
+      },
+      {
+        "id": "SCP-AUTH-002",
+        "name": "Re-initializable initializer",
+        "method": "heuristic",
+        "required": true,
+        "status": "completed",
+        "reason": "skipped 1 test file(s)",
+        "files_examined": 1,
+        "findings_count": 0,
+        "duration_ms": 0
+      },
+      {
+        "id": "SCP-AUTH-003",
+        "name": "Contract upgrade call without require_auth",
+        "method": "heuristic",
+        "required": false,
+        "status": "completed",
+        "files_examined": 1,
+        "findings_count": 0,
+        "duration_ms": 0
+      },
+      {
+        "id": "SCP-SEC-001",
+        "name": "Stellar secret seed literal in a text file",
+        "method": "deterministic",
+        "required": true,
+        "status": "completed",
+        "files_examined": 9,
+        "findings_count": 0,
+        "duration_ms": 0
+      },
+      {
+        "id": "SCP-STOR-001",
+        "name": "Persistent or instance storage written but TTL never extended",
+        "method": "heuristic",
+        "required": true,
+        "status": "completed",
+        "reason": "skipped 1 test file(s)",
+        "files_examined": 1,
+        "findings_count": 0,
+        "duration_ms": 0
+      },
+      {
+        "id": "SCP-STOR-002",
+        "name": "Unbounded growth of a stored collection",
+        "method": "heuristic",
+        "required": false,
+        "status": "completed",
+        "files_examined": 1,
+        "findings_count": 0,
+        "duration_ms": 0
+      },
+      {
+        "id": "SCP-SUP-001",
+        "name": "Soroban contract workspace without Cargo.lock",
+        "method": "deterministic",
+        "required": true,
+        "status": "completed",
+        "files_examined": 1,
+        "findings_count": 0,
+        "duration_ms": 0
+      },
+      {
+        "id": "SCP-SUP-002",
+        "name": "Wildcard version or unpinned git dependency",
+        "method": "deterministic",
+        "required": false,
+        "status": "completed",
+        "files_examined": 1,
+        "findings_count": 0,
+        "duration_ms": 0
+      },
+      {
+        "id": "SCP-TX-001",
+        "name": "Non-TLS Horizon or Soroban RPC endpoint literal (pattern-level)",
+        "method": "deterministic",
+        "required": false,
+        "status": "completed",
+        "files_examined": 3,
+        "findings_count": 0,
+        "duration_ms": 0
+      },
+      {
+        "id": "SCP-TX-002",
+        "name": "Mainnet and testnet indicators in one file (pattern-level)",
+        "method": "heuristic",
+        "required": false,
+        "status": "completed",
+        "files_examined": 3,
+        "findings_count": 0,
+        "duration_ms": 0
+      },
+      {
+        "id": "SCP-XCALL-001",
+        "name": "Cross-contract call to a caller-supplied address",
+        "method": "heuristic",
+        "required": false,
+        "status": "completed",
+        "files_examined": 1,
+        "findings_count": 0,
+        "duration_ms": 0
+      },
+      {
+        "id": "soroban.parse",
+        "name": "Soroban Rust syntax parse",
+        "method": "deterministic",
+        "required": true,
+        "status": "completed",
+        "files_examined": 2,
+        "findings_count": 0,
+        "duration_ms": 0
+      },
+      {
+        "id": "adapter.osv",
+        "name": "Optional OSV-Scanner vulnerability lookup",
+        "method": "scanner",
+        "required": false,
+        "status": "disabled",
+        "reason": "optional OSV-Scanner adapter disabled by default (pass --enable-osv)",
+        "files_examined": 0,
+        "findings_count": 0,
+        "duration_ms": 0
+      },
+      {
+        "id": "adapter.scout",
+        "name": "Optional Scout (cargo-scout-audit) detector suite",
+        "method": "scanner",
+        "required": false,
+        "status": "disabled",
+        "reason": "optional Scout adapter disabled by default (pass --enable-scout to opt in)",
+        "files_examined": 0,
+        "findings_count": 0,
+        "duration_ms": 0
+      }
+    ],
+    "total_seen": 9,
+    "inspected": 9,
+    "not_inspected": 0,
+    "by_class": [
+      {
+        "class": "json",
+        "count": 5,
+        "inspected": 5
+      },
+      {
+        "class": "rust",
+        "count": 2,
+        "inspected": 2
+      },
+      {
+        "class": "toml",
+        "count": 2,
+        "inspected": 2
+      }
+    ],
+    "excluded_dirs": [
+      {
+        "path": "target",
+        "file_count": 2882
+      }
+    ],
+    "skipped_files": [],
+    "skipped_files_overflow": 0,
+    "coverage_pct": 100.0
+  },
+  "findings": [],
+  "suppressed": [],
+  "overrides": [],
+  "verdict": {
+    "value": "CLEAR",
+    "reasons": []
+  },
+  "limitations": [
+    "Not an audit and not a guarantee of safety.",
+    "Static analysis only: SCOPE does not compile or execute project code.",
+    "Heuristic rules can miss issues and can report false positives."
+  ]
+}

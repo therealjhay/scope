@@ -42,12 +42,13 @@ jobs:
       - name: Build stripped release binary
         run: cargo build --release --locked --target ${{ matrix.target }}
 
-      - name: Smoke test S1 (vulnerable-vault -> BLOCKED exit 2)
+      - name: Smoke test S1 (generated vulnerable-vault -> BLOCKED exit 2)
         shell: bash
         run: |
+          bash scripts/make-demo.sh demo/generated/vulnerable-vault
           BIN="target/${{ matrix.target }}/release/${{ matrix.bin_name }}"
           set +e
-          "$BIN" scan demo/vulnerable-vault
+          "$BIN" scan demo/generated/vulnerable-vault
           RC=$?
           set -e
           if [ "$RC" -ne 2 ]; then

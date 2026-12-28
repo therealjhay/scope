@@ -6,6 +6,7 @@
 #![forbid(unsafe_code)]
 
 mod config;
+mod onchain;
 mod output;
 mod render;
 mod sarif;
@@ -33,6 +34,9 @@ use scope_xdr::{MAX_XDR_INPUT_BYTES, inspect_xdr_bytes, render_xdr_human};
 use serde::Serialize;
 
 use crate::config::{DEFAULT_SCOPE_TOML, ProjectConfig};
+use crate::onchain::{
+    AttestParams, VerifyOnchainParams, cmd_attest, cmd_verify_onchain, detect_stellar_version,
+};
 use crate::output::write_atomic;
 use crate::render::{RenderOptions, format_verdict_line, render_human};
 use crate::sarif::render_sarif;
@@ -88,6 +92,49 @@ enum Command {
     InspectXdr {
         /// Path to a base64 or raw XDR file, or `-` to read from stdin (max 1 MiB).
         input: String,
+        /// Output format (human or json).
+        #[arg(long, value_enum, default_value_t = RulesListFormat::Human)]
+        format: RulesListFormat,
+    },
+    /// Submit a SCOPE report attestation to `scope-registry` via the local `stellar` CLI (opt-in network).
+    Attest {
+        /// Path to a saved SCOPE Schema v1 JSON report.
+        report: PathBuf,
+        /// 64-character hex SHA-256 Wasm hash of the attested contract.
+        #[arg(long)]
+        wasm_hash: String,
+        /// Stellar network name configured in `stellar` CLI (e.g., testnet).
+        #[arg(long, default_value = "testnet")]
+        network: String,
+        /// `stellar` CLI identity alias used to sign (raw secret keys are rejected).
+        #[arg(long)]
+        source: String,
+        /// `scope-registry` contract ID (defaults to `SCOPE_REGISTRY_CONTRACT_ID` or deployments/testnet.json).
+        #[arg(long)]
+        contract_id: Option<String>,
+        /// Optional output path for the report updated with `network_context` (defaults to updating `<REPORT>` in place).
+        #[arg(long)]
+        output: Option<PathBuf>,
+        /// Output format (human or json).
+        #[arg(long, value_enum, default_value_t = RulesListFormat::Human)]
+        format: RulesListFormat,
+    },
+    /// Verify a saved SCOPE report against `scope-registry` on-chain (read-only, no key required).
+    VerifyOnchain {
+        /// Path to a saved SCOPE Schema v1 JSON report.
+        report: PathBuf,
+        /// 64-character hex SHA-256 Wasm hash of the contract.
+        #[arg(long)]
+        wasm_hash: String,
+        /// Attester Stellar public key (`G...`; defaults to `SCOPE_ATTESTER_PUBLIC_KEY` or deployments/demo-run.json).
+        #[arg(long)]
+        attester: Option<String>,
+        /// Stellar network name configured in `stellar` CLI (e.g., testnet).
+        #[arg(long, default_value = "testnet")]
+        network: String,
+        /// `scope-registry` contract ID (defaults to `SCOPE_REGISTRY_CONTRACT_ID` or deployments/testnet.json).
+        #[arg(long)]
+        contract_id: Option<String>,
         /// Output format (human or json).
         #[arg(long, value_enum, default_value_t = RulesListFormat::Human)]
         format: RulesListFormat,
@@ -262,6 +309,38 @@ fn dispatch(cli: Cli) -> Result<ExitCode> {
             cmd_inspect_xdr(&input, format)?;
             Ok(ExitCode::SUCCESS)
         }
+        Command::Attest {
+            report,
+            wasm_hash,
+            network,
+            source,
+            contract_id,
+            output,
+            format,
+        } => cmd_attest(&AttestParams {
+            report,
+            wasm_hash,
+            network,
+            source,
+            contract_id,
+            output,
+            format,
+        }),
+        Command::VerifyOnchain {
+            report,
+            wasm_hash,
+            attester,
+            network,
+            contract_id,
+            format,
+        } => cmd_verify_onchain(&VerifyOnchainParams {
+            report,
+            wasm_hash,
+            attester,
+            network,
+            contract_id,
+            format,
+        }),
         Command::Scan(args) => cmd_scan(args),
     }
 }
@@ -298,7 +377,13 @@ fn cmd_doctor() {
         env::consts::ARCH
     );
     println!("  embedded_policies: default, strict, ci");
-    println!("  network:          none (unless --enable-osv is passed)");
+    println!(
+        "  network:          none for scan (opt-in only for --enable-osv, attest, verify-onchain)"
+    );
+    match detect_stellar_version() {
+        Some(ver) => println!("  stellar_cli:      available ({ver})"),
+        None => println!("  stellar_cli:      unavailable (stellar not found on PATH)"),
+    }
     match detect_osv_version("osv-scanner") {
         Some(ver) => println!("  adapter.osv:      available (osv-scanner {ver})"),
         None => println!("  adapter.osv:      unavailable (osv-scanner not found on PATH)"),

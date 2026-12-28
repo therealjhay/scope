@@ -15,6 +15,9 @@ fi
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
 
+# Generate demo/generated/vulnerable-vault (gitignored) with a runtime-synthesized test seed.
+"$REPO_ROOT/scripts/make-demo.sh" "$REPO_ROOT/demo/generated/vulnerable-vault" >/dev/null
+
 echo "============================================================"
 echo "STEP 1 (S5): Broken Rust syntax -> INCOMPLETE (exit 3)"
 echo "============================================================"
@@ -29,10 +32,10 @@ echo "Observed exit code: $RC (expected 3)"
 
 echo ""
 echo "============================================================"
-echo "STEP 2 (S1): demo/vulnerable-vault -> BLOCKED (exit 2)"
+echo "STEP 2 (S1): demo/generated/vulnerable-vault -> BLOCKED (exit 2)"
 echo "============================================================"
 set +e
-"$BIN" scan demo/vulnerable-vault
+"$BIN" scan demo/generated/vulnerable-vault
 RC=$?
 set -e
 echo "Observed exit code: $RC (expected 2)"
@@ -40,12 +43,10 @@ echo "Observed exit code: $RC (expected 2)"
 
 echo ""
 echo "============================================================"
-echo "STEP 3 (S2): vulnerable-vault without seed (--policy ci) -> REVIEW_REQUIRED (exit 4)"
+echo "STEP 3 (S2): demo/vulnerable-vault (no seed, --policy ci) -> REVIEW_REQUIRED (exit 4)"
 echo "============================================================"
-cp -R demo/vulnerable-vault "$TMP_DIR/s2-review"
-rm -f "$TMP_DIR/s2-review/config/dev.env"
 set +e
-"$BIN" scan "$TMP_DIR/s2-review" --policy ci
+"$BIN" scan demo/vulnerable-vault --policy ci
 RC=$?
 set -e
 echo "Observed exit code: $RC (expected 4)"

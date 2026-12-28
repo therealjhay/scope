@@ -8,7 +8,7 @@ members = [
     "crates/scope-xdr",
     "crates/scope-cli",
 ]
-exclude = ["fuzz"]
+exclude = ["fuzz", "contracts/scope-registry"]
 
 [workspace.package]
 version = "0.1.0"

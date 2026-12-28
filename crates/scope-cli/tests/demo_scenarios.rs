@@ -8,7 +8,37 @@ use std::path::{Path, PathBuf};
 
 use assert_cmd::Command;
 use predicates::prelude::*;
+use scope_core::strkey::{ED25519_SECRET_SEED_VERSION_BYTE, crc16_xmodem};
 use tempfile::tempdir;
+
+const BASE32: &[u8; 32] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+
+fn synthetic_secret_seed(payload: &[u8; 32]) -> String {
+    let mut raw = [0u8; 35];
+    raw[0] = ED25519_SECRET_SEED_VERSION_BYTE;
+    raw[1..33].copy_from_slice(payload);
+    let crc = crc16_xmodem(&raw[..33]).to_le_bytes();
+    raw[33] = crc[0];
+    raw[34] = crc[1];
+    let mut out = String::with_capacity(56);
+    for g in 0..7 {
+        let b = &raw[g * 5..g * 5 + 5];
+        let idx = [
+            b[0] >> 3,
+            ((b[0] & 0x07) << 2) | (b[1] >> 6),
+            (b[1] >> 1) & 0x1f,
+            ((b[1] & 0x01) << 4) | (b[2] >> 4),
+            ((b[2] & 0x0f) << 1) | (b[3] >> 7),
+            (b[3] >> 2) & 0x1f,
+            ((b[3] & 0x03) << 3) | (b[4] >> 5),
+            b[4] & 0x1f,
+        ];
+        for v in idx {
+            out.push(char::from(BASE32[usize::from(v)]));
+        }
+    }
+    out
+}
 
 fn workspace_root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")
@@ -42,13 +72,22 @@ fn copy_dir_recursive(src: &Path, dst: &Path) {
 
 #[test]
 fn s1_vulnerable_vault_is_blocked_exit_2_with_no_secret_leak() {
-    let vault = workspace_root().join("demo/vulnerable-vault");
-    let raw_env = fs::read_to_string(vault.join("config/dev.env")).unwrap_or_default();
-    let seed = raw_env
-        .lines()
-        .find_map(|l| l.strip_prefix("STELLAR_SIGNER_SEED="))
-        .unwrap_or_default();
+    let tmp = tempdir().ok();
+    assert!(tmp.is_some());
+    let Some(tmp) = tmp else { return };
+
+    let vault = tmp.path().join("vulnerable-vault");
+    copy_dir_recursive(&workspace_root().join("demo/vulnerable-vault"), &vault);
+    let seed = synthetic_secret_seed(&[0u8; 32]);
     assert_eq!(seed.len(), 56);
+    assert!(fs::create_dir_all(vault.join("config")).is_ok());
+    assert!(
+        fs::write(
+            vault.join("config/dev.env"),
+            format!("STELLAR_NETWORK=testnet\nSTELLAR_SIGNER_SEED={seed}\n")
+        )
+        .is_ok()
+    );
 
     let out = scope_cmd()
         .args(["scan", vault.to_string_lossy().as_ref()])
@@ -61,19 +100,13 @@ fn s1_vulnerable_vault_is_blocked_exit_2_with_no_secret_leak() {
         .clone();
 
     let text = String::from_utf8_lossy(&out);
-    assert!(!text.contains(seed));
+    assert!(!text.contains(&seed));
     assert!(!text.contains(&seed[1..]));
 }
 
 #[test]
 fn s2_vulnerable_vault_without_seed_is_review_required_exit_0_and_ci_exit_4() {
-    let tmp = tempdir().ok();
-    assert!(tmp.is_some());
-    let Some(tmp) = tmp else { return };
-
-    let vault = tmp.path().join("vault");
-    copy_dir_recursive(&workspace_root().join("demo/vulnerable-vault"), &vault);
-    assert!(fs::remove_file(vault.join("config/dev.env")).is_ok());
+    let vault = workspace_root().join("demo/vulnerable-vault");
 
     scope_cmd()
         .args(["scan", vault.to_string_lossy().as_ref()])
@@ -96,7 +129,6 @@ fn s3_baseline_suppressing_review_findings_yields_warning_exit_0() {
 
     let vault = tmp.path().join("vault");
     copy_dir_recursive(&workspace_root().join("demo/vulnerable-vault"), &vault);
-    assert!(fs::remove_file(vault.join("config/dev.env")).is_ok());
 
     // First scan as JSON to collect the exact fingerprints of heuristic high findings.
     let json_bytes = scope_cmd()

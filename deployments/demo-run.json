@@ -1,0 +1,25 @@
+{
+  "network": "testnet",
+  "contract_id": "CDO74UXZPS2UZ4WQUMZZPX5VB6YPJMYD7232JLUQB42H235RUNMNMHLA",
+  "target_scanned": "contracts/scope-registry",
+  "report_path": "deployments/demo-report.json",
+  "wasm_hash": "97da51ff34b6d314c5447aaced8f7e3848aeb85c150dfb53989504442a47fe6d",
+  "attester": "GCLRPQJZWQ7OPEMKYZKQCQBIVRFTMRPXQ2KWT34O52Z6KPLVXAHFGTT6",
+  "report_sha256": "6450e708e414da84762a8c38208e6061968a734286709f82dbe66e0079e88bbc",
+  "verdict": "CLEAR",
+  "rules_version": "2026.12.4",
+  "coverage_bps": 10000,
+  "ledger": 6493308,
+  "attest_tx_hash": "28c5527d4df164b0645b287277a7c39cdc46c4c0fbde32cde27507910fad9188",
+  "network_context": "stellar-cli:testnet:CDO74UXZPS2UZ4WQUMZZPX5VB6YPJMYD7232JLUQB42H235RUNMNMHLA",
+  "verified_statuses": {
+    "original_report": "MATCH",
+    "tampered_report": "MISMATCH",
+    "unattested_wasm": "NOT_ATTESTED"
+  },
+  "recorded_at_utc": "2026-12-28T20:36:54Z",
+  "explorer_links": {
+    "contract": "https://stellar.expert/explorer/testnet/contract/CDO74UXZPS2UZ4WQUMZZPX5VB6YPJMYD7232JLUQB42H235RUNMNMHLA",
+    "attest_tx": "https://stellar.expert/explorer/testnet/tx/28c5527d4df164b0645b287277a7c39cdc46c4c0fbde32cde27507910fad9188"
+  }
+}
